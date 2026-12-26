@@ -1,0 +1,104 @@
+# Implementation status
+
+_Last updated: 2026-12-26 — Phase 1 (Foundation) complete, plus the full database layer for later phases._
+
+Product name: **MakeAName** (configurable — `NEXT_PUBLIC_APP_NAME` default + per-coach branding in settings).
+Language: Hebrew (RTL) by default, English (LTR) switchable per user.
+
+## Completed
+
+### Phase 1 — Foundation ✅
+- Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4, single repository.
+- Design system: navy/emerald tokens, Heebo font, reusable RTL/LTR-safe components
+  (Button, Card, Badge, Avatar, KPI card, progress bar/ring, form controls, empty state, logo).
+- i18n: Hebrew + English dictionaries with identical keys (type- and test-enforced), cookie +
+  profile-persisted language switch, `<html lang dir>` server-side, Israeli formatting
+  (₪, DD.MM.YYYY, Asia/Jerusalem, Sunday-first weeks).
+- Supabase: 5 SQL migrations — complete normalized schema for **all phases**, RLS on every table,
+  private storage buckets + policies, transactional business functions, pg_cron maintenance job.
+- Authentication: login, forgot password, reset password (email link via `/auth/callback`),
+  player invitation activation (hashed, expiring, single-use tokens), coach sign-up gated by a
+  server-side code. Roles only from `app_metadata`; public self-sign-up disabled.
+- Route protection in `src/proxy.ts` + server-side `requireCoach/requirePlayer` + RLS.
+- Coach portal shell (sidebar / mobile drawer) and player portal shell (mobile bottom nav / desktop top nav).
+- Demo seed: 1 coach, 16 Hebrew-named players, packages (active, low balance, expired, pending
+  payment, none), ~80 past/upcoming/canceled sessions, summaries, topics, programs, content,
+  notifications, waiting list, invitation. Development-only quick sign-in.
+- GitHub Actions: `ci.yml`, `deploy-preview.yml`, `deploy-production.yml`, `deploy-landing.yml`;
+  `vercel.json` disables Vercel Git deploys (Actions owns deployment).
+- Static landing page (`landing/`) for GitHub Pages.
+
+### Delivered early (beyond Phase 1)
+- **Coach dashboard** with real data: 6 KPI cards (with period comparison / capacity toward 30
+  players), today's timeline with *mark completed* / *cancel* actions, action center (no credits,
+  expiring/expired, unpaid/failed payments, sessions without plan or summary, recent cancellations,
+  late-cancel requests, inactive players).
+- **Players list**: cards + table views, search (name/phone/email), 6 filters.
+- **Player home**: greeting, package card (progress ring, warnings, eligibility explanation),
+  next session with countdown, preparation and policy-aware cancellation, program/topics/feedback,
+  recommended content, notifications.
+- **Notification center** (both portals), read/unread, mark all read, rendered in reader's language.
+- **Coach settings**: branding (business name, tagline, contact, default language), training rules
+  (durations, cancellation window + late policy, notice, advance booking, daily max, thresholds).
+- **Player profile**: details, phone and promo / last-minute opt-ins, language.
+- **Database functions** (tested): booking with availability + package validation and per-coach
+  locking, overlap exclusion constraint, idempotent booking, cancellation policy
+  (free / deduct / approval), rescheduling, completion / no-show / audited reopen, package
+  assignment, manual payment confirmation, webhook-safe payment activation, credit adjustment
+  (mandatory reason), extension, freeze, cancel, content progress, maintenance (expiry).
+
+## Remaining (by roadmap phase)
+
+| Phase | Remaining work |
+|---|---|
+| 2 – Core management | Add/edit player form + invitations UI, full player profile (7 tabs), package templates CRUD, assign package / record payment UI, transaction history view |
+| 3 – Scheduling | Availability editor, player booking flow UI (date → slot → confirm), coach calendar (day/week/month), reschedule UI, manual session creation |
+| 4 – Player development | Programs & topics editors, session summary editor (draft/publish), content library CRUD + uploads (signed URLs), recurring-topic analysis view, player content/program/calendar pages |
+| 5 – Automation | Reminder / low-balance / renewal notifications in `run_maintenance`, last-minute slot promotions, waiting-list matching & UI |
+| 6 – Integrations | **Grow** hosted checkout + verified webhook (`/api/webhooks/grow`) → `mark_payment_paid`, Google Calendar OAuth/sync, email/web push channels |
+| 7 – Analytics & production | Analytics charts, revenue reports + CSV export, data export/deletion, monitoring, production rollout |
+
+Navigation items for unbuilt screens are shown **disabled with a “בקרוב / Soon” label** — there are
+no dead links or buttons that silently do nothing. The *book session* and *renew package* buttons on
+the player home are likewise disabled and labelled until Phases 3 and 6.
+
+## Known limitations
+
+- Self-booking UI is not built yet (the database function and slot API are ready and tested).
+- Online payment is not active: packages are paid manually and confirmed by the coach.
+  `request_package_purchase` and the service-role webhook functions exist; the Grow client and
+  webhook verification will be written against Grow's official documentation (no invented endpoints).
+- Auth rate limiting in the app is per server instance (in-memory); Supabase Auth's own limits are
+  the backstop. A shared store (e.g. Upstash) can be added if needed.
+- The dashboard's "today" timeline is empty on days without availability (e.g. Saturday in the seed).
+- Player profile images / logo upload UI is not built yet (buckets and policies exist).
+
+## Required credentials (for later phases / production)
+
+| Service | Variables | Status |
+|---|---|---|
+| Supabase (staging + production) | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | needed for preview/production |
+| Vercel | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (GitHub secrets) | needed for deploy workflows |
+| Supabase CLI (prod migrations) | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` | needed for production workflow |
+| Grow | `GROW_*` (confirm names with Grow docs) + webhook secret | Phase 6 |
+| Google Calendar | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Phase 6 |
+| SMTP provider | configured in Supabase Auth | production emails |
+
+## Test results (local, 2026-12-26)
+
+| Suite | Result |
+|---|---|
+| Unit (Vitest) | ✅ 54 / 54 passed — credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
+| Database (pgTAP, `supabase test db`) | ✅ 65 / 65 passed — RLS isolation (player/coach/anon/second coach), booking conflicts & overlap, idempotency, eligibility (expired/pending/no package), free & late cancellation, completion without double deduction, guard triggers, payments & duplicate webhooks |
+| Type check (`tsc`) | ✅ |
+| Lint (ESLint) | ✅ |
+| Build (`next build`) | ✅ 21 routes, Turbopack production build |
+| E2E (Playwright, against `next start` + local Supabase) | ✅ 14 / 14 passed — RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
+
+## Next steps
+
+1. Phase 2: player creation + invitation sending, full player profile, package templates and
+   package assignment/payment recording UI.
+2. Phase 3: availability editor and the player booking flow on top of `get_available_slots` /
+   `book_session`.
+3. Connect Vercel + Supabase staging/production and add the GitHub secrets listed above.

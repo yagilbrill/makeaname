@@ -1,0 +1,38 @@
+name: Deploy landing page
+
+# Static marketing page only. No authenticated functionality runs on Pages.
+on:
+  push:
+    branches: [main]
+    paths: ["landing/**", ".github/workflows/deploy-landing.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inject application URL
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          mkdir -p dist && cp -r landing/. dist/
+          sed -i "s|__APP_URL__|${APP_URL:-https://example.vercel.app}|g" dist/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: pages
+        uses: actions/deploy-pages@v4
