@@ -13,6 +13,23 @@ export function weekOf(dayKey: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDaysToKey(first, i));
 }
 
+/** Whole Sunday-first weeks that cover the month (YYYY-MM). */
+export function monthGridDays(month: string): string[] {
+  const days: string[] = [];
+  let week = weekOf(`${month}-01`);
+  do {
+    days.push(...week);
+    week = weekOf(addDaysToKey(week[6], 1));
+  } while (week[0].startsWith(month));
+  return days;
+}
+
+/** The first day of the month `step` months away from YYYY-MM. */
+export function shiftMonth(month: string, step: number): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + step, 1)).toISOString().slice(0, 10);
+}
+
 /** Splits an inclusive date range into parts of at most `size` days. */
 export function dateChunks(from: string, to: string, size: number): { from: string; to: string }[] {
   const chunks: { from: string; to: string }[] = [];

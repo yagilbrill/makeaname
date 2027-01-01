@@ -21,7 +21,7 @@ export const coachNav: NavItem[] = [
   { href: "/coach/programs", label: "nav.programs", icon: "programs", ready: true },
   { href: "/coach/content", label: "nav.content", icon: "content", ready: true },
   { href: "/coach/waiting-list", label: "nav.waitingList", icon: "waiting", ready: true },
-  { href: "/coach/analytics", label: "nav.analytics", icon: "analytics", ready: false },
+  { href: "/coach/analytics", label: "nav.analytics", icon: "analytics", ready: true },
   { href: "/coach/notifications", label: "nav.notifications", icon: "notifications", ready: true },
   { href: "/coach/settings", label: "nav.settings", icon: "settings", ready: true },
 ];

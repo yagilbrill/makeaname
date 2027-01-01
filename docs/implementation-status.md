@@ -79,6 +79,12 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
   told, only if the time can be booked and their package covers it. Booking a suitable time ends the wait.
 - Coach waiting-list screen with matching free times that open the booking form already filled in.
 
+### Phase 7 — Analytics ✅ (production work still to come)
+- Income, sessions held and attendance by month over 3, 6 or 12 months, with the same figures as a table.
+- Player activity: sessions held, cancellations, no-shows and last session per player.
+- CSV export of payments and sessions that opens in Excel with Hebrew intact.
+- Coach calendar has a month view beside the week view.
+
 ### Design and portals
 - New look across every screen; see `DESIGN.md`.
 - `npm run dev:portals` serves the coach on 3001 and the player on 3002 with separate sign-ins.
@@ -87,11 +93,10 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
 
 | Phase | Remaining work |
 |---|---|
-| 3 – Scheduling | Month view |
 | 4 – Player development | Recurring-topic analysis |
 | 5 – Automation | Last-minute promotions sent by the coach; waiting-list messages when the coach adds extra hours |
 | 6 – Integrations | **Grow** hosted checkout + verified webhook (`/api/webhooks/grow`) → `mark_payment_paid`, Google Calendar OAuth/sync, email/web push channels |
-| 7 – Analytics & production | Analytics charts, revenue reports + CSV export, data export/deletion, monitoring, production rollout |
+| 7 – Production | Data export/deletion for a player, monitoring, production rollout |
 
 Navigation items for unbuilt screens are shown **disabled with a “בקרוב / Soon” label** — there are
 no dead links or buttons that silently do nothing. Players who cannot book see the reason
@@ -122,14 +127,14 @@ instead of the *book session* button. Online renewal arrives with Phase 6.
 
 | Suite | Result |
 |---|---|
-| Unit (Vitest) | ✅ 80 / 80 passed — waiting list, training content, credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
+| Unit (Vitest) | ✅ 85 / 85 passed — analytics, CSV safety, month view, waiting list, training content, credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
 | Database (pgTAP, `supabase test db`) | ✅ 85 / 85 passed — automation, RLS isolation (player/coach/anon/second coach), booking conflicts & overlap, idempotency, eligibility (expired/pending/no package), free & late cancellation, completion without double deduction, guard triggers, payments & duplicate webhooks |
 | Type check (`tsc`) | ✅ |
 | Lint (ESLint) | ✅ |
 | Build (`next build`) | ✅ 21 routes, Turbopack production build |
-| E2E (Playwright, against `next start` + local Supabase) | ✅ 25 / 25 passed — waiting list, sharing a file with one player, private notes, booking, moving and canceling, time off, coach booking, RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
+| E2E (Playwright, against `next start` + local Supabase) | ✅ 28 / 28 passed — analytics, export, month view, waiting list, sharing a file with one player, private notes, booking, moving and canceling, time off, coach booking, RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
 
 ## Next steps
 
-1. Phase 7 analytics, or Phase 6 once Grow and Google credentials are available.
+1. Finish the POC with manual payments. Grow comes after it (decided 2027-01-01).
 2. Connect Vercel + Supabase staging/production and add the GitHub secrets listed above.

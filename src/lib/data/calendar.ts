@@ -6,10 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 
 const ON_CALENDAR = ["scheduled", "pending_approval", "completed", "no_show"];
 
-export async function getCoachWeek(coachId: string, week: string[]) {
+/** Everything on the calendar for consecutive days: a week, or a month's grid (at most 62 days). */
+export async function getCoachWeek(coachId: string, days: string[]) {
   const supabase = await createClient();
-  const from = zonedMidnight(week[0]).toISOString();
-  const to = zonedMidnight(addDaysToKey(week[6], 1)).toISOString();
+  const from = zonedMidnight(days[0]).toISOString();
+  const to = zonedMidnight(addDaysToKey(days[days.length - 1], 1)).toISOString();
   const [sessions, rules, exceptions, slots] = await Promise.all([
     supabase
       .from("training_sessions")
@@ -17,7 +18,7 @@ export async function getCoachWeek(coachId: string, week: string[]) {
       .eq("coach_id", coachId).in("status", ON_CALENDAR).lt("start_time", to).gt("end_time", from).order("start_time"),
     supabase.from("availability_rules").select("day_of_week, start_time, end_time, valid_from, valid_until").eq("coach_id", coachId).eq("active", true),
     supabase.from("availability_exceptions").select("id, type, title, start_time, end_time").eq("coach_id", coachId).lt("start_time", to).gt("end_time", from),
-    supabase.rpc("get_available_slots", { p_from: week[0], p_to: week[6] }),
+    supabase.rpc("get_available_slots", { p_from: days[0], p_to: days[days.length - 1] }),
   ]);
   for (const r of [sessions, rules, exceptions, slots]) if (r.error) throw r.error;
   return { sessions: sessions.data ?? [], rules: rules.data ?? [], exceptions: exceptions.data ?? [], slots: slots.data ?? [] };
