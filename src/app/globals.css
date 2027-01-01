@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens — club kit: claret, sky and white.
+   Layout uses logical properties (ms/me/ps/pe/start/end) everywhere so the
+   same markup works in RTL (Hebrew) and LTR (English).
+--------------------------------------------------------------------------- */
+@theme {
+  --color-bg: #ffffff;
+  --color-card: #ffffff;
+  --color-surface: #f2f8fc;
+  --color-surface-2: #d9ecf7;
+  --color-border: #e6d5db;
+  --color-border-strong: #b98d9b;
+  --color-primary: #6d1231;
+  --color-primary-strong: #500a22;
+  --color-primary-soft: #f7e9ee;
+  --color-sky: #a5d8f3;
+  --color-fg: #2b0613;
+  --color-muted: #674450;
+  --color-subtle: #7d5b66;
+  --color-success: #14643d;
+  --color-success-soft: #e1f3e9;
+  --color-warning: #844600;
+  --color-warning-soft: #fdefcf;
+  --color-danger: #b3181f;
+  --color-danger-soft: #fdeaea;
+  --color-info: #0d4f77;
+  --color-info-soft: #ddf0fa;
+
+  --font-sans: var(--font-assistant), system-ui, sans-serif;
+  --font-display: var(--font-karantina), var(--font-assistant), sans-serif;
+
+  --radius-lg: 5px;
+  --radius-xl: 5px;
+  --radius-2xl: 8px;
+  --radius-card: 8px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    accent-color: var(--color-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    caret-color: var(--color-primary);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled), summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 2px;
+  }
+  .on-claret :focus-visible {
+    outline-color: var(--color-sky);
+  }
+  ::selection {
+    background: var(--color-sky);
+    color: var(--color-fg);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Full-width colour band inside a centred column (parent clips overflow). */
+@utility band {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+/* Directional icons (chevrons/arrows) flip in RTL. */
+@utility flip-rtl {
+  &:where([dir="rtl"] *) {
+    transform: scaleX(-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

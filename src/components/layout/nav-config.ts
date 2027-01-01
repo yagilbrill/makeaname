@@ -1,0 +1,35 @@
+import type { TranslationKey } from "@/i18n/translate";
+
+export type NavIcon =
+  | "dashboard" | "players" | "calendar" | "packages" | "payments" | "content" | "programs"
+  | "notifications" | "waiting" | "analytics" | "settings" | "home" | "profile";
+
+export interface NavItem {
+  href: string;
+  label: TranslationKey;
+  icon: NavIcon;
+  /** false = scheduled for a later roadmap phase; shown disabled, never a dead link. */
+  ready: boolean;
+}
+
+export const coachNav: NavItem[] = [
+  { href: "/coach/dashboard", label: "nav.dashboard", icon: "dashboard", ready: true },
+  { href: "/coach/players", label: "nav.players", icon: "players", ready: true },
+  { href: "/coach/calendar", label: "nav.calendar", icon: "calendar", ready: true },
+  { href: "/coach/packages", label: "nav.packages", icon: "packages", ready: true },
+  { href: "/coach/payments", label: "nav.payments", icon: "payments", ready: true },
+  { href: "/coach/programs", label: "nav.programs", icon: "programs", ready: true },
+  { href: "/coach/content", label: "nav.content", icon: "content", ready: true },
+  { href: "/coach/waiting-list", label: "nav.waitingList", icon: "waiting", ready: true },
+  { href: "/coach/analytics", label: "nav.analytics", icon: "analytics", ready: true },
+  { href: "/coach/notifications", label: "nav.notifications", icon: "notifications", ready: true },
+  { href: "/coach/settings", label: "nav.settings", icon: "settings", ready: true },
+];
+
+export const playerNav: NavItem[] = [
+  { href: "/player/dashboard", label: "nav.home", icon: "home", ready: true },
+  { href: "/player/calendar", label: "nav.myCalendar", icon: "calendar", ready: true },
+  { href: "/player/program", label: "nav.myProgram", icon: "programs", ready: true },
+  { href: "/player/content", label: "nav.learning", icon: "content", ready: true },
+  { href: "/player/profile", label: "nav.myProfile", icon: "profile", ready: true },
+];

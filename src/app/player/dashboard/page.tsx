@@ -1,0 +1,196 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { MapPin, MessageSquareQuote } from "lucide-react";
+import { getI18n } from "@/i18n/server";
+import { requirePlayer } from "@/lib/auth/session";
+import { getPlayerHome } from "@/lib/data/player-home";
+import { formatDayLabel, formatTime } from "@/lib/format";
+import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ProgressBar } from "@/components/ui/progress";
+import { NotificationList } from "@/components/notifications/notification-list";
+import { PackageCard } from "@/components/player/package-card";
+import { CancelSession } from "@/components/player/cancel-session";
+import { SessionStatusBadge } from "@/components/coach/status-badges";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("nav.home") };
+}
+
+function greetingKey(now: Date) {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", hourCycle: "h23" }).format(now));
+  if (hour >= 5 && hour < 12) return "greeting.morning" as const;
+  if (hour >= 12 && hour < 17) return "greeting.afternoon" as const;
+  if (hour >= 17 && hour < 22) return "greeting.evening" as const;
+  return "greeting.night" as const;
+}
+
+function timeUntil(target: Date, now: Date, t: (k: "time.days" | "time.hours" | "time.minutesShort", p: { count: number }) => string) {
+  const minutes = Math.max(0, Math.round((target.getTime() - now.getTime()) / 60_000));
+  if (minutes >= 48 * 60) return t("time.days", { count: Math.round(minutes / 1440) });
+  if (minutes >= 60) return t("time.hours", { count: Math.round(minutes / 60) });
+  return t("time.minutesShort", { count: minutes });
+}
+
+const topicTone: Record<string, BadgeTone> = {
+  not_started: "neutral",
+  in_progress: "info",
+  needs_reinforcement: "warning",
+  completed: "success",
+};
+
+export default async function PlayerDashboardPage() {
+  const ctx = await requirePlayer();
+  const { t, dict, locale } = await getI18n();
+  const data = await getPlayerHome(ctx.player.id);
+  const now = new Date();
+  const next = data.nextSession;
+  const activeTopics = data.topics.filter((tp) => tp.status !== "completed");
+
+  return (
+    <div className="space-y-6">
+      <section className="band -mt-6 bg-sky py-7 md:-mt-8 md:py-10">
+        <h1 className="font-display text-5xl font-bold leading-none sm:text-6xl">{t(greetingKey(now), { name: ctx.player.first_name })}</h1>
+        <div className="mt-6 grid gap-x-12 gap-y-9 md:grid-cols-[1.25fr_1fr]">
+          <PackageCard packages={data.packages} playerStatus={ctx.player.status} dict={dict} locale={locale} settings={ctx.settings} />
+
+          <section data-testid="next-session" className="border-t-2 border-primary pt-6 md:border-t-0 md:pt-0">
+            <h2 className="font-display text-4xl font-bold leading-none">{t("playerHome.nextSession")}</h2>
+            {next ? (
+              <div className="mt-3 space-y-3">
+                <div>
+                  <p className="text-xl font-bold">{formatDayLabel(next.start_time, locale)}</p>
+                  <time dateTime={next.start_time} className="my-1 block text-6xl font-bold leading-none text-primary tabular">
+                    {formatTime(next.start_time, locale)}
+                  </time>
+                  <p className="font-semibold">{t("playerHome.startsIn", { time: timeUntil(new Date(next.start_time), now, t) })}</p>
+                  {next.training_locations && (
+                    <p className="mt-1 flex items-center gap-1.5">
+                      <MapPin className="size-4 shrink-0" aria-hidden />
+                      {next.training_locations.name}
+                    </p>
+                  )}
+                </div>
+                {next.status !== "scheduled" && <SessionStatusBadge status={next.status} dict={dict} />}
+                {next.plan && (
+                  <p>
+                    <span className="block font-bold">{t("playerHome.prepTitle")}</span>
+                    {next.plan}
+                  </p>
+                )}
+                {next.status === "scheduled" && (
+                  <CancelSession
+                    sessionId={next.id}
+                    startTime={next.start_time}
+                    windowHours={ctx.settings.cancellation_window_hours}
+                    policy={ctx.settings.late_cancellation_policy}
+                  />
+                )}
+              </div>
+            ) : (
+              <p className="mt-3">{t("playerHome.noUpcoming")}</p>
+            )}
+          </section>
+        </div>
+      </section>
+
+      {/* My program */}
+      <Card>
+        <CardHeader title={t("playerHome.myProgram")} subtitle={data.program?.title} action={<Link href="/player/program" className="font-semibold text-primary underline underline-offset-4">{t("common.viewAll")}</Link>} />
+        <CardBody>
+          {data.program ? (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="space-y-4">
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between text-sm">
+                    <span className="text-muted">{t("playerHome.progress")}</span>
+                    <span className="font-semibold tabular">{data.program.progress}%</span>
+                  </div>
+                  <ProgressBar value={data.program.progress} label={t("playerHome.progress")} />
+                </div>
+                <ul className="space-y-2">
+                  {data.program.goals.map((goal) => (
+                    <li key={goal} className="flex gap-2 text-sm">
+                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                      {goal}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <p className="mb-2 text-sm font-semibold">{t("playerHome.activeTopics")}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {activeTopics.map((tp) => (
+                      <Badge key={tp.id} tone={topicTone[tp.status]}>
+                        {tp.learning_topics?.title} · {(dict.topicStatus as Record<string, string>)[tp.status]}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                {data.feedback?.player_feedback && (
+                  <figure className="rounded-xl bg-surface p-4">
+                    <figcaption className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
+                      <MessageSquareQuote className="size-4" aria-hidden />
+                      {t("playerHome.recentFeedback")}
+                    </figcaption>
+                    <blockquote className="text-sm">{data.feedback.player_feedback}</blockquote>
+                  </figure>
+                )}
+              </div>
+            </div>
+          ) : (
+            <EmptyState title={t("playerHome.noProgram")} />
+          )}
+        </CardBody>
+      </Card>
+
+      {/* Recommended content */}
+      <Card>
+        <CardHeader title={t("playerHome.recommended")} action={<Link href="/player/content" className="font-semibold text-primary underline underline-offset-4">{t("common.viewAll")}</Link>} />
+        <CardBody>
+          {data.content.length === 0 ? (
+            <EmptyState title={t("playerHome.noContent")} />
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {data.content.map((c) => {
+                const body = (
+                  <>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <Badge tone="info">{(dict.contentType as Record<string, string>)[c.type] ?? c.type}</Badge>
+                      {c.duration_minutes && <span className="text-xs text-muted">{t("common.minutes", { count: c.duration_minutes })}</span>}
+                    </div>
+                    <p className="font-semibold">{c.title}</p>
+                    {c.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{c.description}</p>}
+                    <div className="mt-3 flex items-center justify-between text-xs text-muted">
+                      <span>{c.category}</span>
+                    </div>
+                  </>
+                );
+                const cls = "block h-full rounded-xl bg-surface p-4 transition-colors hover:bg-surface-2";
+                return (
+                  <li key={c.id}>
+                    <Link href={`/player/content/${c.id}`} className={cls}>{body}</Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardBody>
+      </Card>
+
+      {/* Notifications */}
+      <Card>
+        <CardHeader
+          title={t("playerHome.notifications")}
+          action={<Link href="/player/notifications" className="text-sm font-medium text-primary hover:underline">{t("common.viewAll")}</Link>}
+        />
+        <CardBody>
+          <NotificationList rows={data.notifications} dict={dict} locale={locale} compact showMarkAll={false} />
+        </CardBody>
+      </Card>
+    </div>
+  );
+}

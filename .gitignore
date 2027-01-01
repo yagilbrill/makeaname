@@ -5,6 +5,7 @@
 
 # next.js / build
 /.next/
+/.next-*/
 /out/
 /build
 *.tsbuildinfo
@@ -45,3 +46,8 @@ yarn-error.log*
 
 # Claude Code local state
 .claude/
+
+# cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars*

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MakeAName – Train. Develop. Perform.</title>
+  <meta name="description" content="פלטפורמה לניהול אימוני כדורגל אישיים: קביעת אימונים עצמאית, חבילות, תשלומים ותוכניות פיתוח." />
+  <meta name="theme-color" content="#0B1220" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#0B1220; --card:#151F30; --surface:#1E293B; --primary:#22C55E; --fg:#F8FAFC; --muted:#94A3B8; }
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: Heebo, system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6;
+      background-image: radial-gradient(1000px 500px at 100% -10%, rgba(34,197,94,.12), transparent 60%); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
+    header { display:flex; justify-content:space-between; align-items:center; }
+    .brand { display:flex; gap:12px; align-items:center; font-weight:800; font-size:20px; }
+    .brand small { display:block; color:var(--primary); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+    .btn { display:inline-block; background:var(--primary); color:var(--bg); padding:12px 22px; border-radius:12px; font-weight:700; text-decoration:none; }
+    .btn.ghost { background:transparent; color:var(--fg); border:1px solid rgba(148,163,184,.3); }
+    .hero { padding:88px 0 56px; max-width: 720px; }
+    h1 { font-size: clamp(36px, 6vw, 60px); line-height:1.1; font-weight:800; letter-spacing:-.02em; }
+    .hero p { color:var(--muted); font-size:19px; margin:20px 0 32px; }
+    .grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); padding-bottom: 64px; }
+    .card { background:var(--card); border:1px solid rgba(148,163,184,.14); border-radius:20px; padding:24px; }
+    .card h3 { font-size:17px; margin-bottom:6px; }
+    .card p { color:var(--muted); font-size:15px; }
+    .dot { width:36px; height:36px; border-radius:10px; background:rgba(34,197,94,.14); display:grid; place-items:center; margin-bottom:14px; color:var(--primary); font-weight:800; }
+    footer { color:#64748B; font-size:13px; padding:24px 0 40px; border-top:1px solid rgba(148,163,184,.14); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#22C55E"/><rect x="8" y="10" width="24" height="20" rx="2.5" fill="none" stroke="#0B1220" stroke-width="2"/><line x1="20" y1="10" x2="20" y2="30" stroke="#0B1220" stroke-width="2"/><circle cx="20" cy="20" r="3.6" fill="none" stroke="#0B1220" stroke-width="2"/></svg>
+        <div>MakeAName<small>Train. Develop. Perform.</small></div>
+      </div>
+      <a class="btn ghost" href="__APP_URL__/auth/login">התחברות</a>
+    </header>
+
+    <section class="hero">
+      <h1>פחות ניהול. יותר כדורגל.</h1>
+      <p>פלטפורמה מקצועית למאמני כדורגל אישיים: השחקנים קובעים אימונים לבד, החבילות והתשלומים מתעדכנים אוטומטית, וכל שחקן מקבל תוכנית פיתוח אישית.</p>
+      <a class="btn" href="__APP_URL__/auth/login">כניסה לאזור האישי</a>
+    </section>
+
+    <section class="grid" aria-label="יכולות">
+      <div class="card"><div class="dot">1</div><h3>קביעת אימונים עצמאית</h3><p>השחקנים רואים רק מועדים פנויים באמת וקובעים בלי הודעות וואטסאפ.</p></div>
+      <div class="card"><div class="dot">2</div><h3>חבילות ותשלומים</h3><p>יתרת אימונים, תוקף וחידושים – הכול מתעדכן אוטומטית.</p></div>
+      <div class="card"><div class="dot">3</div><h3>תוכנית פיתוח אישית</h3><p>נושאי למידה, סיכומי אימון ותוכן לימודי לכל שחקן.</p></div>
+      <div class="card"><div class="dot">4</div><h3>מבט אחד על העסק</h3><p>הכנסות, ניצולת יומן ומה דורש טיפול – במסך אחד.</p></div>
+    </section>
+
+    <footer>© MakeAName · Train. Develop. Perform.</footer>
+  </div>
+</body>
+</html>
