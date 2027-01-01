@@ -23,6 +23,7 @@ export const trainingSettingsFormSchema = coachSettingsSchema
     min_booking_notice_hours: true,
     max_advance_booking_days: true,
     max_sessions_per_day: true,
+    session_reminder_hours: true,
     low_balance_threshold: true,
     expiry_reminder_days: true,
   })
@@ -33,6 +34,7 @@ export const trainingSettingsFormSchema = coachSettingsSchema
     min_booking_notice_hours: z.coerce.number().int().min(0).max(168),
     max_advance_booking_days: z.coerce.number().int().min(1).max(365),
     max_sessions_per_day: z.coerce.number().int().min(1).max(30),
+    session_reminder_hours: z.coerce.number().int().min(0).max(168),
     low_balance_threshold: z.coerce.number().int().min(0).max(10),
     expiry_reminder_days: z.coerce.number().int().min(0).max(60),
   });

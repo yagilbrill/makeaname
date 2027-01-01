@@ -13,17 +13,18 @@ import { bookForPlayer, markNoShow, moveSession, resolveCancellation, savePlan }
 
 const summary = "w-fit py-2 font-semibold text-primary underline underline-offset-4";
 
-export async function BookPanel({ coachId, day, time }: { coachId: string; day: string; time?: string }) {
+export async function BookPanel({ coachId, day, time, playerId }: { coachId: string; day: string; time?: string; playerId?: string }) {
   const { t } = await getI18n();
   const { players, locations } = await getBookingOptions(coachId);
+  const chosen = players.find((p) => p.id === playerId && p.left > 0)?.id ?? "";
   return (
     <>
       <h2 className="font-display text-4xl font-bold leading-none">{t("calendar.book")}</h2>
       <p className="my-3 text-muted">{t("calendar.bookHint")}</p>
-      <ActionForm key={`${day}-${time}`} action={bookForPlayer} submitLabel={t("calendar.book")} size="lg">
+      <ActionForm key={`${day}-${time}-${chosen}`} action={bookForPlayer} submitLabel={t("calendar.book")} size="lg">
         <input type="hidden" name="idempotency_key" value={randomUUID()} />
         <Field label={t("calendar.player")} htmlFor="player_id">
-          <Select id="player_id" name="player_id" required defaultValue="">
+          <Select id="player_id" name="player_id" required defaultValue={chosen}>
             <option value="" disabled>{t("calendar.choosePlayer")}</option>
             {players.map((p) => <option key={p.id} value={p.id} disabled={p.left === 0}>{t("calendar.playerLeft", { name: p.name, count: p.left })}</option>)}
           </Select>

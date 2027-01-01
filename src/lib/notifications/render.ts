@@ -1,7 +1,7 @@
 import type { Dictionary } from "@/i18n/dictionaries/he";
 import type { Locale } from "@/i18n/config";
 import { interpolate } from "@/i18n/translate";
-import { formatCurrency, formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 
 export interface NotificationRow {
   type: string;
@@ -25,6 +25,8 @@ export function renderNotification(row: NotificationRow, dict: Dictionary, local
     when: typeof data.start_time === "string" ? formatDateTime(data.start_time, locale) : "",
     player: typeof data.player_name === "string" ? data.player_name : "",
     content: typeof data.content_title === "string" ? data.content_title : "",
+    count: typeof data.remaining === "number" ? String(data.remaining) : "",
+    date: typeof data.expires_at === "string" ? formatDate(data.expires_at, locale) : "",
     package: typeof data.package_name === "string" ? data.package_name : "",
     amount: typeof data.amount === "number" || typeof data.amount === "string" ? formatCurrency(Number(data.amount), locale) : "",
   };

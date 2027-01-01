@@ -52,7 +52,7 @@ export default async function CoachCalendarPage({ searchParams }: { searchParams
               <X className="size-5" aria-hidden />
             </Link>
             <div className="[&_h2]:pe-10">
-              {session ? <SessionPanel session={session} /> : <BookPanel coachId={ctx.coach.id} day={day} time={time} />}
+              {session ? <SessionPanel session={session} /> : <BookPanel coachId={ctx.coach.id} day={day} time={time} playerId={params.player} />}
             </div>
           </aside>
         )}

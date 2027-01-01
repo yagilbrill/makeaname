@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/i18n/server";
 import { requirePlayer } from "@/lib/auth/session";
+import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
@@ -15,6 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PlayerProfilePage() {
   const ctx = await requirePlayer();
   const { t, dict } = await getI18n();
+  const supabase = await createClient();
+  const prefs = await supabase.from("notification_preferences").select("reminders").maybeSingle();
   const p = ctx.player;
   const dash = t("common.emptyValue");
   const rows: [string, string | null, boolean?][] = [
@@ -53,7 +56,7 @@ export default async function PlayerProfilePage() {
       <Card>
         <CardHeader title={t("profile.preferences")} />
         <CardBody>
-          <ProfileForm phone={p.phone} promo={p.promo_opt_in} lastMinute={p.last_minute_opt_in} />
+          <ProfileForm phone={p.phone} promo={p.promo_opt_in} lastMinute={p.last_minute_opt_in} reminders={prefs.data?.reminders ?? true} />
         </CardBody>
       </Card>
 
@@ -61,7 +64,7 @@ export default async function PlayerProfilePage() {
         <CardHeader title={t("common.language")} action={<LanguageSwitcher />} />
       </Card>
 
-      <div className="md:hidden">
+      <div className="lg:hidden">
         <SignOutButton label={t("auth.logout")} className="w-full justify-center border border-border" />
       </div>
     </div>

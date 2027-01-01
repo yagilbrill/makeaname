@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/i18n/server";
 import { requireCoach } from "@/lib/auth/session";
+import { weekdayNames } from "@/lib/calendar/waiting";
 import { getCoachHours } from "@/lib/data/calendar";
 import { formatDateTime, localDateKey } from "@/lib/format";
 import { EXCEPTION_TYPES } from "@/lib/validation/calendar";
@@ -25,10 +26,7 @@ export default async function HoursPage() {
   const { t, dict, locale } = await getI18n();
   const { rules, exceptions, locations } = await getCoachHours(ctx.coach.id);
   const today = localDateKey(new Date());
-  // 2027-01-03 is a Sunday; only the weekday name is used.
-  const dayNames = Array.from({ length: 7 }, (_, i) =>
-    new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, 0, 3 + i))),
-  );
+  const dayNames = weekdayNames(locale);
   const locationSelect = (id: string) => (
     <Field label={t("calendar.location")} htmlFor={id}>
       <Select id={id} name="location_id">{locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select>

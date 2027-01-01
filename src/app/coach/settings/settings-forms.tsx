@@ -60,6 +60,7 @@ const numericFields: { name: keyof CoachSettings; label: TranslationKey; min: nu
   { name: "min_booking_notice_hours", label: "settings.minNotice", min: 0, max: 168 },
   { name: "max_advance_booking_days", label: "settings.maxAdvance", min: 1, max: 365 },
   { name: "max_sessions_per_day", label: "settings.maxPerDay", min: 1, max: 30 },
+  { name: "session_reminder_hours", label: "settings.sessionReminder", min: 0, max: 168 },
   { name: "low_balance_threshold", label: "settings.lowBalance", min: 0, max: 10 },
   { name: "expiry_reminder_days", label: "settings.expiryReminder", min: 0, max: 60 },
 ];

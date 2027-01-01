@@ -28,5 +28,9 @@ export const exceptionSchema = z
 
 export const locationSchema = z.object({ name: z.string().trim().min(2).max(80), address: text(160) });
 
+export const waitingSchema = z
+  .object({ days: z.array(z.coerce.number().int().min(0).max(6)).max(7).transform((v) => [...new Set(v)].sort()), from: blankable(time), to: blankable(time), notes: text(200) })
+  .refine((v) => !v.from || !v.to || v.to > v.from, "invalid_time_range");
+
 const CODES = ["invalid_time_range", "times_required"];
 export const calendarErrorCode = (error: z.ZodError) => error.issues.map((i) => i.message).find((m) => CODES.includes(m)) ?? "validation";

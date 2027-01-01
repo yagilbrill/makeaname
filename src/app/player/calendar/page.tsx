@@ -6,11 +6,13 @@ import { getI18n } from "@/i18n/server";
 import { requirePlayer } from "@/lib/auth/session";
 import { canSelfReschedule } from "@/lib/bookings/cancellation";
 import { getPlayerCalendar } from "@/lib/data/calendar";
+import { getMyWaiting } from "@/lib/data/waiting";
 import { APP_TIME_ZONE, formatDate, formatDateTime, formatDayLabel, formatTime, localDateKey } from "@/lib/format";
 import { availableCredits, bookingEligibility, isExpired } from "@/lib/packages/credits";
 import { ButtonLink } from "@/components/ui/button";
 import { CancelSession } from "@/components/player/cancel-session";
 import { SessionStatusBadge } from "@/components/coach/status-badges";
+import { Waiting } from "./waiting";
 import { SlotPicker, type SlotDay } from "./slot-picker";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +25,7 @@ const heading = "font-display text-4xl font-bold leading-none";
 export default async function PlayerCalendarPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const ctx = await requirePlayer();
   const { t, dict, locale } = await getI18n();
-  const data = await getPlayerCalendar(ctx.player.id, ctx.settings.max_advance_booking_days);
+  const [data, waiting] = await Promise.all([getPlayerCalendar(ctx.player.id, ctx.settings.max_advance_booking_days), getMyWaiting(ctx.player.id)]);
   const requested = (await searchParams).move;
   const now = new Date();
   const moving = data.upcoming.find((s) => s.id === requested && s.status === "scheduled" && canSelfReschedule(new Date(s.start_time), ctx.settings, now));
@@ -104,6 +106,8 @@ export default async function PlayerCalendarPage({ searchParams }: { searchParam
             : <p className="text-lg">{dict.eligibility[eligibility.reason]}</p>}
         </div>
       </section>
+
+      {!moving && (eligibility.eligible || waiting) && <Waiting entry={waiting} />}
 
       {data.past.length > 0 && (
         <section>
