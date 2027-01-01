@@ -51,3 +51,10 @@ export function PlayerStatusBadge({ status, dict }: { status: string; dict: Dict
   const label = (dict.playerStatus as Record<string, string>)[status] ?? status;
   return <Badge tone={playerTone[status] ?? "neutral"} dot>{label}</Badge>;
 }
+
+const topicTone: Record<string, BadgeTone> = { not_started: "neutral", in_progress: "info", needs_reinforcement: "warning", completed: "success" };
+
+export function TopicStatusBadge({ status, dict }: { status: string; dict: Dictionary }) {
+  const label = (dict.topicStatus as Record<string, string>)[status] ?? status;
+  return <Badge tone={topicTone[status] ?? "neutral"}>{label}</Badge>;
+}

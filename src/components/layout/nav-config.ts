@@ -18,8 +18,8 @@ export const coachNav: NavItem[] = [
   { href: "/coach/calendar", label: "nav.calendar", icon: "calendar", ready: true },
   { href: "/coach/packages", label: "nav.packages", icon: "packages", ready: true },
   { href: "/coach/payments", label: "nav.payments", icon: "payments", ready: true },
-  { href: "/coach/programs", label: "nav.programs", icon: "programs", ready: false },
-  { href: "/coach/content", label: "nav.content", icon: "content", ready: false },
+  { href: "/coach/programs", label: "nav.programs", icon: "programs", ready: true },
+  { href: "/coach/content", label: "nav.content", icon: "content", ready: true },
   { href: "/coach/waiting-list", label: "nav.waitingList", icon: "waiting", ready: false },
   { href: "/coach/analytics", label: "nav.analytics", icon: "analytics", ready: false },
   { href: "/coach/notifications", label: "nav.notifications", icon: "notifications", ready: true },
@@ -29,7 +29,7 @@ export const coachNav: NavItem[] = [
 export const playerNav: NavItem[] = [
   { href: "/player/dashboard", label: "nav.home", icon: "home", ready: true },
   { href: "/player/calendar", label: "nav.myCalendar", icon: "calendar", ready: true },
-  { href: "/player/program", label: "nav.myProgram", icon: "programs", ready: false },
-  { href: "/player/content", label: "nav.learning", icon: "content", ready: false },
+  { href: "/player/program", label: "nav.myProgram", icon: "programs", ready: true },
+  { href: "/player/content", label: "nav.learning", icon: "content", ready: true },
   { href: "/player/profile", label: "nav.myProfile", icon: "profile", ready: true },
 ];

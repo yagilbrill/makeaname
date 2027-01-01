@@ -5,6 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { getBookingOptions, type WeekSession } from "@/lib/data/calendar";
 import { formatDayLabel, formatTime, localDateKey } from "@/lib/format";
 import { ActionForm } from "@/components/ui/action-form";
+import { ButtonLink } from "@/components/ui/button";
 import { Field, Input, Select, Textarea, Toggle } from "@/components/ui/form";
 import { SessionQuickActions } from "@/components/coach/session-quick-actions";
 import { SessionStatusBadge } from "@/components/coach/status-badges";
@@ -59,6 +60,9 @@ export async function SessionPanel({ session: s }: { session: WeekSession }) {
         <Link href={`/coach/players/${s.player_id}`} className="font-semibold text-primary underline underline-offset-4">{t("calendar.openPlayer")}</Link>
       </div>
 
+      {s.status === "completed" && (
+        <ButtonLink href={`/coach/sessions/${s.id}`} className="mb-4 w-full">{t("training.writeSummary")}</ButtonLink>
+      )}
       {s.status === "pending_approval" && (
         <div className="space-y-3 border-t border-border py-4">
           <p className="font-semibold">{t("calendar.cancelRequest")}</p>

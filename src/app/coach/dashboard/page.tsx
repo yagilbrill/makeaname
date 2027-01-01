@@ -40,6 +40,8 @@ function actionTarget(item: ActionItem): { href: string; label: TranslationKey }
     case "expiring": return { href: `${base}?tab=packages`, label: "coachDashboard.doRenew" };
     case "unpaid":
     case "failed_payment": return { href: `${base}?tab=payments`, label: "coachDashboard.doPayment" };
+    case "no_feedback": return { href: item.sessionId ? `/coach/sessions/${item.sessionId}` : base, label: "training.writeSummary" };
+    case "no_plan": return { href: item.at ? `/coach/calendar?day=${localDateKey(item.at)}` : base, label: "coachDashboard.doView" };
     case "pending_approval": return { href: "/coach/calendar" + (item.at ? `?day=${localDateKey(item.at)}` : ""), label: "coachDashboard.doView" };
     default: return { href: base, label: "coachDashboard.doView" };
   }

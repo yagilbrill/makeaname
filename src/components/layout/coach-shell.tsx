@@ -54,7 +54,7 @@ export function CoachShell({
         <div className="mx-auto flex h-16 max-w-[88rem] items-center gap-4 px-4 sm:px-6 lg:h-20 lg:px-10">
           <Link href="/coach/dashboard" className="min-w-0"><Logo name={businessName} /></Link>
           <PortalBadge portal="coach" label={t("nav.coachScreen")} />
-          <nav className="hidden items-center gap-5 ps-3 lg:flex" aria-label={t("nav.coachPortal")}>
+          <nav className="hidden items-center gap-5 ps-3 xl:flex" aria-label={t("nav.coachPortal")}>
             {bar.map((item) => {
               const active = isActive(pathname, item.href);
               return (

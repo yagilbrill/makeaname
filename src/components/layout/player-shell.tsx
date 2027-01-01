@@ -28,12 +28,12 @@ export function PlayerShell({
   const items = playerNav.filter((item) => item.ready);
 
   return (
-    <div className="min-h-dvh pb-20 md:pb-0">
+    <div className="min-h-dvh pb-20 lg:pb-0">
       <header className="on-claret sticky top-0 z-30 bg-primary text-white">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4 lg:h-20">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 lg:h-20">
           <Link href="/player/dashboard" className="min-w-0"><Logo name={businessName} /></Link>
           <PortalBadge portal="player" label={t("nav.playerScreen")} />
-          <nav className="hidden items-center gap-5 ps-3 md:flex" aria-label={t("nav.playerPortal")}>
+          <nav className="hidden items-center gap-5 ps-3 lg:flex" aria-label={t("nav.playerPortal")}>
             {items.map((item) => (
               <Link
                 key={item.href}
@@ -62,7 +62,7 @@ export function PlayerShell({
                 </span>
               )}
             </Link>
-            <div className="hidden md:block">{signOut}</div>
+            <div className="hidden lg:block">{signOut}</div>
           </div>
         </div>
       </header>
@@ -73,7 +73,7 @@ export function PlayerShell({
 
       <nav
         aria-label={t("nav.playerPortal")}
-        className="on-claret fixed inset-x-0 bottom-0 z-20 flex bg-primary pb-[env(safe-area-inset-bottom)] text-white md:hidden"
+        className="on-claret fixed inset-x-0 bottom-0 z-20 flex bg-primary pb-[env(safe-area-inset-bottom)] text-white lg:hidden"
       >
         {items.map((item) => {
           const active = pathname.startsWith(item.href);

@@ -40,6 +40,9 @@ test.describe("coach portal", () => {
     await expect(page.getByText("MakeAName Academy").first()).toBeVisible();
     await name.fill("MakeAName");
     await page.getByRole("button", { name: "שמירה" }).first().click();
-    await expect(page.getByText("נשמר בהצלחה").first()).toBeVisible();
+    // The "saved" message from the first save is still showing, so wait for the name itself.
+    await expect(page.locator("header").getByText("MakeAName", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(name).toHaveValue("MakeAName");
   });
 });

@@ -136,3 +136,8 @@ export function periodBounds(
 export function initials(firstName: string, lastName?: string | null): string {
   return `${firstName.trim().charAt(0)}${(lastName ?? "").trim().charAt(0)}`;
 }
+
+/** Joins facts with a dot, isolating each so Hebrew and English parts cannot reorder one another. */
+export function joinFacts(parts: (string | null | undefined | false | 0)[]): string {
+  return parts.filter((p): p is string => Boolean(p)).map((p) => `\u2068${p}\u2069`).join(" · ");
+}

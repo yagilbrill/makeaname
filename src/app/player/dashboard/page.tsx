@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, MapPin, MessageSquareQuote } from "lucide-react";
+import { MapPin, MessageSquareQuote } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { requirePlayer } from "@/lib/auth/session";
 import { getPlayerHome } from "@/lib/data/player-home";
@@ -40,17 +40,6 @@ const topicTone: Record<string, BadgeTone> = {
   needs_reinforcement: "warning",
   completed: "success",
 };
-
-/** Only http(s) links are rendered for external content. */
-function safeExternal(url: string | null) {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : null;
-  } catch {
-    return null;
-  }
-}
 
 export default async function PlayerDashboardPage() {
   const ctx = await requirePlayer();
@@ -109,7 +98,7 @@ export default async function PlayerDashboardPage() {
 
       {/* My program */}
       <Card>
-        <CardHeader title={t("playerHome.myProgram")} subtitle={data.program?.title} />
+        <CardHeader title={t("playerHome.myProgram")} subtitle={data.program?.title} action={<Link href="/player/program" className="font-semibold text-primary underline underline-offset-4">{t("common.viewAll")}</Link>} />
         <CardBody>
           {data.program ? (
             <div className="grid gap-6 lg:grid-cols-2">
@@ -160,14 +149,13 @@ export default async function PlayerDashboardPage() {
 
       {/* Recommended content */}
       <Card>
-        <CardHeader title={t("playerHome.recommended")} />
+        <CardHeader title={t("playerHome.recommended")} action={<Link href="/player/content" className="font-semibold text-primary underline underline-offset-4">{t("common.viewAll")}</Link>} />
         <CardBody>
           {data.content.length === 0 ? (
             <EmptyState title={t("playerHome.noContent")} />
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {data.content.map((c) => {
-                const href = safeExternal(c.external_url);
                 const body = (
                   <>
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -178,18 +166,13 @@ export default async function PlayerDashboardPage() {
                     {c.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{c.description}</p>}
                     <div className="mt-3 flex items-center justify-between text-xs text-muted">
                       <span>{c.category}</span>
-                      {href && <ExternalLink className="size-3.5 flip-rtl" aria-hidden />}
                     </div>
                   </>
                 );
                 const cls = "block h-full rounded-xl bg-surface p-4 transition-colors hover:bg-surface-2";
                 return (
                   <li key={c.id}>
-                    {href ? (
-                      <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{body}</a>
-                    ) : (
-                      <div className={cls}>{body}</div>
-                    )}
+                    <Link href={`/player/content/${c.id}`} className={cls}>{body}</Link>
                   </li>
                 );
               })}

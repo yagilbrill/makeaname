@@ -1,6 +1,6 @@
 # Implementation status
 
-_Last updated: 2027-01-01 — Phases 1 and 2 and booking complete, new visual design, separate coach and player addresses._
+_Last updated: 2027-01-01 — Phases 1 to 4 complete except small items listed below, new visual design, separate coach and player addresses._
 
 Product name: **MakeAName** (configurable — `NEXT_PUBLIC_APP_NAME` default + per-coach branding in settings).
 Language: Hebrew (RTL) by default, English (LTR) switchable per user.
@@ -62,7 +62,15 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
 - Coach week calendar: book for a player, move, cancel, complete, no-show, approve late cancellations,
   session plan.
 - Working hours, time off, extra hours and locations. Time off shows how many sessions are already booked then.
-- Player calendar: book, move and cancel within the coach's rules; only times the package covers are offered.
+- Player calendar: book up to 90 days ahead by default (changed in Settings), move and cancel within the coach's rules; only times the package covers are offered.
+
+### Phase 4 — Training content ✅ (recurring-topic analysis still to come)
+- One active program per player with goals, home recommendations, progress and target date.
+- Learning topics: a shared list, and status, priority and feedback per player.
+- Session summaries: saved as a draft or shared with the player; private notes stay with the coach.
+- Content library: links, YouTube videos played in the app, uploaded files (PDF, image, video up to 50 MB)
+  and text. Shared with everyone or chosen players. Files open through links that expire after an hour.
+- Player screens: my program, and a library that records what was opened and finished.
 
 ### Design and portals
 - New look across every screen; see `DESIGN.md`.
@@ -73,7 +81,7 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
 | Phase | Remaining work |
 |---|---|
 | 3 – Scheduling | Month view, waiting list |
-| 4 – Player development | Programs & topics editors, session summary editor (draft/publish), content library CRUD + uploads (signed URLs), recurring-topic analysis view, player content/program/calendar pages |
+| 4 – Player development | Recurring-topic analysis |
 | 5 – Automation | Reminder / low-balance / renewal notifications in `run_maintenance`, last-minute slot promotions, waiting-list matching & UI |
 | 6 – Integrations | **Grow** hosted checkout + verified webhook (`/api/webhooks/grow`) → `mark_payment_paid`, Google Calendar OAuth/sync, email/web push channels |
 | 7 – Analytics & production | Analytics charts, revenue reports + CSV export, data export/deletion, monitoring, production rollout |
@@ -84,7 +92,6 @@ instead of the *book session* button. Online renewal arrives with Phase 6.
 
 ## Known limitations
 
-- Self-booking UI is not built yet (the database function and slot API are ready and tested).
 - Online payment is not active: packages are paid manually and confirmed by the coach.
   `request_package_purchase` and the service-role webhook functions exist; the Grow client and
   webhook verification will be written against Grow's official documentation (no invented endpoints).
@@ -108,14 +115,14 @@ instead of the *book session* button. Online renewal arrives with Phase 6.
 
 | Suite | Result |
 |---|---|
-| Unit (Vitest) | ✅ 68 / 68 passed — credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
+| Unit (Vitest) | ✅ 76 / 76 passed — training content, credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
 | Database (pgTAP, `supabase test db`) | ✅ 66 / 66 passed — RLS isolation (player/coach/anon/second coach), booking conflicts & overlap, idempotency, eligibility (expired/pending/no package), free & late cancellation, completion without double deduction, guard triggers, payments & duplicate webhooks |
 | Type check (`tsc`) | ✅ |
 | Lint (ESLint) | ✅ |
 | Build (`next build`) | ✅ 21 routes, Turbopack production build |
-| E2E (Playwright, against `next start` + local Supabase) | ✅ 20 / 20 passed — booking, moving and canceling, time off, coach booking, RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
+| E2E (Playwright, against `next start` + local Supabase) | ✅ 23 / 23 passed — sharing a file with one player, private notes, booking, moving and canceling, time off, coach booking, RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
 
 ## Next steps
 
-1. Phase 4: training programs, session summaries and the content library.
+1. Phase 5: reminders, low-balance and renewal messages, waiting list.
 2. Connect Vercel + Supabase staging/production and add the GitHub secrets listed above.

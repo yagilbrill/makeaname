@@ -32,6 +32,7 @@ export interface ActionItem {
   kind: ActionItemKind;
   severity: "danger" | "warning" | "info";
   playerId: string;
+  sessionId?: string;
   playerName: string;
   at?: string | null;
   meta?: Record<string, string | number>;
@@ -209,7 +210,7 @@ export async function getCoachDashboard(coachId: string, settings: CoachSettings
       start.getTime() > now.getTime() - 14 * DAY &&
       (!s.session_summaries || (Array.isArray(s.session_summaries) && s.session_summaries.length === 0))
     ) {
-      items.push({ kind: "no_feedback", severity: "info", playerId: s.player_id, playerName: nameOf.get(s.player_id) ?? "", at: s.start_time });
+      items.push({ kind: "no_feedback", sessionId: s.id, severity: "info", playerId: s.player_id, playerName: nameOf.get(s.player_id) ?? "", at: s.start_time });
     } else if (
       (s.status === "canceled" || s.status === "late_canceled") &&
       s.canceled_at &&

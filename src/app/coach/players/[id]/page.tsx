@@ -20,6 +20,7 @@ import { PaymentStatusBadge, PlayerStatusBadge, SessionStatusBadge } from "@/com
 import { SessionQuickActions } from "@/components/coach/session-quick-actions";
 import { assignPackage, savePlayerNotes } from "../actions";
 import { InviteLink } from "./invite-link";
+import { ProgramTab } from "./program-tab";
 import { PackageItem } from "./package-item";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,10 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("manage.playerPage") };
 }
 
-const TABS = ["details", "packages", "sessions", "payments"] as const;
+const TABS = ["details", "program", "packages", "sessions", "payments"] as const;
 type Tab = (typeof TABS)[number];
 const tabLabels: Record<Tab, TranslationKey> = {
   details: "manage.details",
+  program: "training.program",
   packages: "nav.packages",
   sessions: "manage.sessions",
   payments: "nav.payments",
@@ -134,6 +136,8 @@ export default async function PlayerPage({
           </div>
         )}
 
+        {tab === "program" && <ProgramTab coachId={ctx.coach.id} playerId={p.id} />}
+
         {tab === "packages" && (
           <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr]">
             <section>
@@ -198,6 +202,7 @@ export default async function PlayerPage({
                       {s.training_locations && <p className="text-muted">{s.training_locations.name}</p>}
                     </div>
                     <SessionStatusBadge status={s.status} dict={dict} />
+                    {s.status === "completed" && <ButtonLink href={`/coach/sessions/${s.id}`} size="sm" variant="secondary">{t("training.writeSummary")}</ButtonLink>}
                     {live && <SessionQuickActions sessionId={s.id} canComplete={new Date(s.start_time) <= now} />}
                   </li>
                 );

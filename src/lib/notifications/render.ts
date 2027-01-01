@@ -24,6 +24,7 @@ export function renderNotification(row: NotificationRow, dict: Dictionary, local
   const params: Record<string, string> = {
     when: typeof data.start_time === "string" ? formatDateTime(data.start_time, locale) : "",
     player: typeof data.player_name === "string" ? data.player_name : "",
+    content: typeof data.content_title === "string" ? data.content_title : "",
     package: typeof data.package_name === "string" ? data.package_name : "",
     amount: typeof data.amount === "number" || typeof data.amount === "string" ? formatCurrency(Number(data.amount), locale) : "",
   };

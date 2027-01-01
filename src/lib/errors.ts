@@ -30,6 +30,7 @@ const KNOWN_CODES = new Set<keyof Dictionary["errors"]>([
   "invalid_time_range",
   "location_not_found",
   "session_not_reschedulable",
+  "content_not_found",
 ]);
 
 export type AppErrorCode = keyof Dictionary["errors"];
