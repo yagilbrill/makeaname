@@ -13,7 +13,8 @@ test.describe("coach portal", () => {
     for (const label of ["שחקנים פעילים", "אימונים היום", "אימונים השבוע", "הכנסות החודש", "תשלומים פתוחים", "חבילות שעומדות לפוג"]) {
       await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
     }
-    await expect(page.getByRole("heading", { name: "האימונים שלי היום" })).toBeVisible();
+    // Days without sessions show the next ones instead.
+    await expect(page.getByRole("heading", { name: /האימונים שלי היום|האימונים הבאים/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "דורש טיפול" })).toBeVisible();
   });
 

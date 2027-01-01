@@ -1,8 +1,10 @@
+import { portalCookieName } from "@/lib/portal";
+
 export const locales = ["he", "en"] as const;
 export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = "he";
-export const LOCALE_COOKIE = "locale";
+export const LOCALE_COOKIE = portalCookieName("locale");
 
 export const localeDirection: Record<Locale, "rtl" | "ltr"> = {
   he: "rtl",

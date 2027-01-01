@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  AlertTriangle, Banknote, CalendarCheck, CalendarDays, CalendarRange, CircleAlert, Clock, Hourglass,
-  MapPin, Users,
-} from "lucide-react";
 import { getI18n } from "@/i18n/server";
+import type { TranslationKey } from "@/i18n/translate";
 import { requireCoach } from "@/lib/auth/session";
-import { getCoachDashboard, percentChange, type ActionItem } from "@/lib/data/coach-dashboard";
-import { formatCurrency, formatDate, formatDateTime, formatTime } from "@/lib/format";
-import { availableCredits } from "@/lib/packages/credits";
+import { getCoachDashboard, percentChange, type ActionItem, type ActionItemKind, type TodaySession } from "@/lib/data/coach-dashboard";
+import { formatCurrency, formatDate, formatDateTime, formatDayLabel, formatTime } from "@/lib/format";
+import { cn } from "@/lib/cn";
 import { PLAYER_CAPACITY_TARGET } from "@/lib/settings/defaults";
-import { PageHeader } from "@/components/ui/page-header";
-import { KpiCard } from "@/components/ui/kpi-card";
-import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { ProgressBar } from "@/components/ui/progress";
+import { buttonClasses } from "@/components/ui/button";
+import { Shirt } from "@/components/ui/shirt";
 import { SessionStatusBadge } from "@/components/coach/status-badges";
 import { SessionQuickActions } from "@/components/coach/session-quick-actions";
 
@@ -25,9 +17,31 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("coachDashboard.title") };
 }
 
-function signed(value: number | null, suffix = "") {
-  if (value === null) return "—";
-  return `${value > 0 ? "+" : ""}${value}${suffix}`;
+const VISIBLE_ACTIONS = 5;
+
+const actionLabels: Record<Exclude<ActionItemKind, "inactive">, TranslationKey> = {
+  no_credits: "coachDashboard.actionNoCredits",
+  expiring: "coachDashboard.actionExpiring",
+  expired: "coachDashboard.actionExpired",
+  unpaid: "coachDashboard.actionUnpaid",
+  failed_payment: "coachDashboard.actionFailedPayment",
+  no_plan: "coachDashboard.actionNoPlan",
+  no_feedback: "coachDashboard.actionNoFeedback",
+  canceled: "coachDashboard.actionCanceled",
+  pending_approval: "coachDashboard.actionPendingApproval",
+};
+
+/** Where each item is handled, and what the button says. */
+function actionTarget(item: ActionItem): { href: string; label: TranslationKey } {
+  const base = `/coach/players/${item.playerId}`;
+  switch (item.kind) {
+    case "no_credits": return { href: `${base}?tab=packages`, label: "coachDashboard.doAddPackage" };
+    case "expired":
+    case "expiring": return { href: `${base}?tab=packages`, label: "coachDashboard.doRenew" };
+    case "unpaid":
+    case "failed_payment": return { href: `${base}?tab=payments`, label: "coachDashboard.doPayment" };
+    default: return { href: base, label: "coachDashboard.doView" };
+  }
 }
 
 export default async function CoachDashboardPage() {
@@ -36,204 +50,145 @@ export default async function CoachDashboardPage() {
   const data = await getCoachDashboard(ctx.coach.id, ctx.settings);
   const { kpis } = data;
   const now = new Date();
+  const hasToday = data.today.length > 0;
+  const sessions = hasToday ? data.today : data.upcoming;
 
+  const signed = (value: number, suffix = "") => `${value > 0 ? "+" : ""}${value}${suffix}`;
   const revenueDelta = percentChange(kpis.revenueMonth, kpis.revenuePrevMonth);
-  const weekDelta = kpis.sessionsWeek - kpis.sessionsPrevWeek;
+  const figures: { label: string; value: string | number; note: string; href: string }[] = [
+    { label: t("coachDashboard.kpiActivePlayers"), value: kpis.activePlayers, note: t("coachDashboard.capacity", { target: PLAYER_CAPACITY_TARGET }), href: "/coach/players?filter=active" },
+    { label: t("coachDashboard.kpiSessionsToday"), value: kpis.sessionsToday, note: t("coachDashboard.remainingToday", { count: kpis.remainingToday }), href: "#today" },
+    { label: t("coachDashboard.kpiSessionsWeek"), value: kpis.sessionsWeek, note: `\u2066${signed(kpis.sessionsWeek - kpis.sessionsPrevWeek)}\u2069 ${t("coachDashboard.vsLastWeek")}`, href: "#today" },
+    { label: t("coachDashboard.kpiRevenueMonth"), value: formatCurrency(kpis.revenueMonth, locale), note: revenueDelta === null ? "" : `\u2066${signed(revenueDelta, "%")}\u2069 ${t("coachDashboard.vsLastMonth")}`, href: "/coach/payments" },
+    { label: t("coachDashboard.kpiOpenPayments"), value: kpis.openPayments, note: t("coachDashboard.openAmount", { amount: formatCurrency(kpis.openPaymentsAmount, locale) }), href: "/coach/payments?status=pending" },
+    { label: t("coachDashboard.kpiExpiringPackages"), value: kpis.expiringPackages, note: t("coachDashboard.withinDays", { days: ctx.settings.expiry_reminder_days }), href: "/coach/players?filter=low_balance" },
+  ];
 
-  const actionLabel = (item: ActionItem): string => {
-    switch (item.kind) {
-      case "no_credits": return t("coachDashboard.actionNoCredits");
-      case "expiring": return t("coachDashboard.actionExpiring");
-      case "expired": return t("coachDashboard.actionExpired");
-      case "unpaid": return t("coachDashboard.actionUnpaid");
-      case "failed_payment": return t("coachDashboard.actionFailedPayment");
-      case "no_plan": return t("coachDashboard.actionNoPlan");
-      case "no_feedback": return t("coachDashboard.actionNoFeedback");
-      case "canceled": return t("coachDashboard.actionCanceled");
-      case "pending_approval": return t("coachDashboard.actionPendingApproval");
-      case "inactive": return t("coachDashboard.actionInactive", { days: item.meta?.days ?? 0 });
-    }
-  };
-  const actionDetail = (item: ActionItem): string | null => {
-    if (item.meta?.amount !== undefined) return formatCurrency(Number(item.meta.amount), locale);
-    if (!item.at) return null;
-    return item.kind === "expiring" || item.kind === "expired" ? formatDate(item.at, locale) : formatDateTime(item.at, locale);
+  const actionRow = (item: ActionItem, index: number) => {
+    const target = actionTarget(item);
+    const label = item.kind === "inactive" ? t("coachDashboard.actionInactive", { days: item.meta?.days ?? 0 }) : t(actionLabels[item.kind]);
+    const detail =
+      item.meta?.amount !== undefined
+        ? formatCurrency(Number(item.meta.amount), locale)
+        : item.at
+          ? item.kind === "expiring" || item.kind === "expired" ? formatDate(item.at, locale) : formatDateTime(item.at, locale)
+          : null;
+    return (
+      <li key={`${item.kind}-${item.playerId}-${index}`} className="flex items-center justify-between gap-4 border-b border-border py-3">
+        <div className="min-w-0">
+          <p className="truncate text-lg font-bold">{item.playerName}</p>
+          <p className={cn("text-sm", item.severity === "danger" ? "font-semibold text-danger" : "text-muted")}>
+            {label}{detail && <span className="tabular"> · {detail}</span>}
+          </p>
+        </div>
+        <Link href={target.href} className={buttonClasses(item.severity === "info" ? "secondary" : "primary", "md", "shrink-0")}>
+          {t(target.label)}
+        </Link>
+      </li>
+    );
   };
 
   return (
     <>
-      <PageHeader title={t("coachDashboard.title")} subtitle={t("coachDashboard.subtitle")} />
+      <h1 className="sr-only">{t("coachDashboard.title")}</h1>
 
-      <section aria-label={t("coachDashboard.title")} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <KpiCard
-          label={t("coachDashboard.kpiActivePlayers")}
-          value={kpis.activePlayers}
-          icon={<Users className="size-5" />}
-          href="/coach/players?filter=active"
-          status="good"
-          footnote={
-            <span className="flex w-40 items-center gap-2">
-              <ProgressBar value={(kpis.activePlayers / PLAYER_CAPACITY_TARGET) * 100} />
-              <span className="whitespace-nowrap">{t("coachDashboard.capacity", { target: PLAYER_CAPACITY_TARGET })}</span>
-            </span>
-          }
-        />
-        <KpiCard
-          label={t("coachDashboard.kpiSessionsToday")}
-          value={kpis.sessionsToday}
-          icon={<CalendarCheck className="size-5" />}
-          href="/coach/dashboard#today"
-          status={kpis.sessionsToday > 0 ? "good" : "neutral"}
-          footnote={t("coachDashboard.remainingToday", { count: kpis.remainingToday })}
-        />
-        <KpiCard
-          label={t("coachDashboard.kpiSessionsWeek")}
-          value={kpis.sessionsWeek}
-          icon={<CalendarRange className="size-5" />}
-          href="/coach/dashboard#today"
-          status="neutral"
-          delta={{ value: weekDelta, display: signed(weekDelta) }}
-          deltaLabel={t("coachDashboard.vsLastWeek")}
-        />
-        <KpiCard
-          label={t("coachDashboard.kpiRevenueMonth")}
-          value={formatCurrency(kpis.revenueMonth, locale)}
-          icon={<Banknote className="size-5" />}
-          href="/coach/dashboard#actions"
-          status="good"
-          delta={revenueDelta === null ? null : { value: revenueDelta, display: signed(revenueDelta, "%") }}
-          deltaLabel={t("coachDashboard.vsLastMonth")}
-        />
-        <KpiCard
-          label={t("coachDashboard.kpiOpenPayments")}
-          value={kpis.openPayments}
-          icon={<CircleAlert className="size-5" />}
-          href="/coach/players?filter=open_payments"
-          status={kpis.openPayments > 0 ? "warning" : "good"}
-          footnote={t("coachDashboard.openAmount", { amount: formatCurrency(kpis.openPaymentsAmount, locale) })}
-        />
-        <KpiCard
-          label={t("coachDashboard.kpiExpiringPackages")}
-          value={kpis.expiringPackages}
-          icon={<Hourglass className="size-5" />}
-          href="/coach/players?filter=low_balance"
-          status={kpis.expiringPackages > 0 ? "warning" : "good"}
-          footnote={t("coachDashboard.withinDays", { days: ctx.settings.expiry_reminder_days })}
-        />
+      <section id="today" className="band -mt-6 bg-sky py-8 lg:-mt-8 lg:py-10">
+        <h2 className="font-display text-5xl font-bold leading-none sm:text-6xl">
+          {hasToday ? t("coachDashboard.todaySchedule") : t("coachDashboard.nextSessions")}
+        </h2>
+        {!hasToday && <p className="mt-2 font-semibold">{t("coachDashboard.noSessionsToday")}</p>}
+        {sessions.length > 0 && (
+          <ol className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+            {sessions.map((session) => (
+              <SessionSlot key={session.id} session={session} showDay={!hasToday} />
+            ))}
+          </ol>
+        )}
       </section>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-5">
-        {/* Today's schedule */}
-        <Card className="xl:col-span-3" id="today">
-          <CardHeader
-            title={t("coachDashboard.todaySchedule")}
-            subtitle={formatDate(now, locale)}
-            icon={<CalendarDays className="size-5" />}
-          />
-          <CardBody>
-            {data.today.length === 0 ? (
-              <EmptyState icon={<CalendarDays className="size-5" />} title={t("coachDashboard.noSessionsToday")} />
-            ) : (
-              <ol className="relative space-y-3 border-s border-border ps-5">
-                {data.today.map((session) => {
-                  const player = session.players;
-                  const pkg = session.player_packages;
-                  const isPast = new Date(session.end_time) < now;
-                  const isLive = session.status === "scheduled" || session.status === "pending_approval";
-                  return (
-                    <li key={session.id} className="relative">
-                      <span
-                        aria-hidden
-                        className={`absolute -start-[1.6rem] top-5 size-3 rounded-full border-2 border-bg ${
-                          session.status === "completed" ? "bg-primary" : isLive ? "bg-info" : "bg-subtle"
-                        }`}
-                      />
-                      <div className="rounded-2xl border border-border bg-surface/50 p-4 transition-colors hover:border-border-strong">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex items-center gap-3">
-                            {player && <Avatar firstName={player.first_name} lastName={player.last_name} />}
-                            <div>
-                              <Link href={`/coach/players?q=${encodeURIComponent(player?.first_name ?? "")}`} className="font-semibold hover:text-primary">
-                                {player ? `${player.first_name} ${player.last_name}` : "—"}
-                              </Link>
-                              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                                <span className="inline-flex items-center gap-1 tabular" dir="ltr">
-                                  <Clock className="size-3.5" aria-hidden />
-                                  {formatTime(session.start_time, locale)}–{formatTime(session.end_time, locale)}
-                                </span>
-                                {session.training_locations && (
-                                  <span className="inline-flex items-center gap-1">
-                                    <MapPin className="size-3.5" aria-hidden />
-                                    {session.training_locations.name}
-                                  </span>
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {pkg && (
-                              <Badge tone={availableCredits(pkg) <= ctx.settings.low_balance_threshold ? "warning" : "neutral"}>
-                                {t("coachDashboard.remainingCredits", { count: availableCredits(pkg) })}
-                              </Badge>
-                            )}
-                            <SessionStatusBadge status={session.status} dict={dict} />
-                          </div>
-                        </div>
-                        {session.plan && <p className="mt-3 text-sm text-muted">{session.plan}</p>}
-                        {isLive && (
-                          <div className="mt-3 border-t border-border pt-3">
-                            <SessionQuickActions sessionId={session.id} canComplete={isPast || new Date(session.start_time) <= now} />
-                          </div>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </CardBody>
-        </Card>
+      <div className="mt-10 grid gap-x-14 gap-y-12 lg:grid-cols-[1.25fr_1fr]">
+        <section>
+          <h2 className="font-display text-4xl font-bold leading-none">{t("coachDashboard.sessionsLeft")}</h2>
+          <p className="mt-1.5 text-muted">{t("coachDashboard.sessionsLeftHint")}</p>
+          {data.balances.length === 0 ? (
+            <p className="mt-6 text-muted">{t("coachDashboard.noBalances")}</p>
+          ) : (
+            <ul className="mt-6 grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4">
+              {data.balances.map((b) => (
+                <li key={b.playerId}>
+                  <Link href={`/coach/players/${b.playerId}?tab=packages`} className="group block text-center">
+                    <Shirt
+                      value={b.remaining}
+                      label={t("coachDashboard.shirtLabel", { count: b.remaining })}
+                      className="mx-auto w-full max-w-36 transition-transform duration-300 ease-out group-hover:-translate-y-1.5"
+                    />
+                    <span className="mt-2 block font-semibold group-hover:underline">{b.playerName}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {/* Action center */}
-        <Card className="xl:col-span-2" id="actions">
-          <CardHeader
-            title={t("coachDashboard.actionCenter")}
-            icon={<AlertTriangle className="size-5" />}
-            action={data.actionItems.length > 0 ? <Badge tone="warning">{data.actionItems.length}</Badge> : undefined}
-          />
-          <CardBody>
-            {data.actionItems.length === 0 ? (
-              <EmptyState title={t("coachDashboard.actionCenterEmpty")} />
-            ) : (
-              <ul className="max-h-[34rem] space-y-2 overflow-y-auto pe-1">
-                {data.actionItems.map((item, index) => {
-                  const detail = actionDetail(item);
-                  return (
-                    <li key={`${item.kind}-${item.playerId}-${index}`}>
-                      <Link
-                        href={`/coach/players?q=${encodeURIComponent(item.playerName.split(" ")[0] ?? "")}`}
-                        className="flex items-center gap-3 rounded-xl border border-border bg-surface/40 px-3 py-2.5 transition-colors hover:border-border-strong"
-                      >
-                        <span
-                          aria-hidden
-                          className={`size-2 shrink-0 rounded-full ${
-                            item.severity === "danger" ? "bg-danger" : item.severity === "warning" ? "bg-warning" : "bg-info"
-                          }`}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{item.playerName}</p>
-                          <p className="truncate text-xs text-muted">{actionLabel(item)}</p>
-                        </div>
-                        {detail && <span className="shrink-0 text-xs text-muted tabular">{detail}</span>}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </CardBody>
-        </Card>
+        <section id="actions">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-4xl font-bold leading-none">{t("coachDashboard.actionCenter")}</h2>
+            {data.actionItems.length > 0 && <span className="text-muted tabular">{t("coachDashboard.itemCount", { count: data.actionItems.length })}</span>}
+          </div>
+          {data.actionItems.length === 0 ? (
+            <p className="mt-6 text-muted">{t("coachDashboard.actionCenterEmpty")}</p>
+          ) : (
+            <>
+              <ul className="mt-3">{data.actionItems.slice(0, VISIBLE_ACTIONS).map(actionRow)}</ul>
+              {data.actionItems.length > VISIBLE_ACTIONS && (
+                <details className="group">
+                  <summary className="w-fit list-none py-4 font-semibold text-primary underline underline-offset-4 group-open:hidden">
+                    {t("coachDashboard.showMore", { count: data.actionItems.length - VISIBLE_ACTIONS })}
+                  </summary>
+                  <ul>{data.actionItems.slice(VISIBLE_ACTIONS).map(actionRow)}</ul>
+                </details>
+              )}
+            </>
+          )}
+        </section>
       </div>
+
+      <section className="mt-14 border-t-2 border-primary pt-6">
+        <h2 className="font-display text-4xl font-bold leading-none">{t("coachDashboard.figures")}</h2>
+        <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 xl:grid-cols-6">
+          {figures.map((f) => (
+            <li key={f.label}>
+              <Link href={f.href} className="group block">
+                <span className="block font-semibold group-hover:underline">{f.label}</span>
+                <span className="mt-1 block text-2xl font-bold text-primary tabular">{f.value}</span>
+                <span className="block text-sm text-muted">{f.note}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
+
+  function SessionSlot({ session, showDay }: { session: TodaySession; showDay: boolean }) {
+    const isLive = session.status === "scheduled" || session.status === "pending_approval";
+    const started = new Date(session.start_time) <= now;
+    return (
+      <li>
+        {showDay && <p className="font-semibold">{formatDayLabel(session.start_time, locale)}</p>}
+        <time dateTime={session.start_time} className={cn("block font-display text-7xl font-bold leading-[0.95] tabular", isLive ? "text-primary" : "text-muted")}>
+          {formatTime(session.start_time, locale)}
+        </time>
+        <Link href={`/coach/players/${session.player_id}`} className="text-xl font-bold hover:underline">
+          {session.players ? `${session.players.first_name} ${session.players.last_name}` : t("common.emptyValue")}
+        </Link>
+        <p>
+          {[session.training_locations?.name, t("coachDashboard.until", { time: formatTime(session.end_time, locale) })].filter(Boolean).join(" · ")}
+        </p>
+        {session.plan && <p className="mt-1 line-clamp-2 text-sm">{session.plan}</p>}
+        {(!isLive || session.status === "pending_approval") && <div className="mt-2"><SessionStatusBadge status={session.status} dict={dict} /></div>}
+        {isLive && !showDay && <div className="mt-3"><SessionQuickActions sessionId={session.id} canComplete={started} /></div>}
+      </li>
+    );
+  }
 }

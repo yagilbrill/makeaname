@@ -72,8 +72,12 @@ Fill in from `npx supabase status`:
 ### 4. Run the app
 
 ```bash
-npm run dev                 # http://localhost:3000
+npm run dev                 # both portals on http://localhost:3000
+npm run dev:portals         # coach on http://localhost:3001, player on http://localhost:3002
 ```
+
+With `dev:portals` each portal keeps its own session, so a coach and a player can be signed in at the
+same time in one browser. It can run next to the single server on port 3000.
 
 ### Demo accounts (local seed only)
 

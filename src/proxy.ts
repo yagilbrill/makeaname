@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isWrongPortal } from "@/lib/portal";
 import { updateSession } from "@/lib/supabase/proxy";
 
 const PUBLIC_PREFIXES = ["/auth", "/api/webhooks", "/api/cron", "/api/health"];
@@ -30,6 +31,15 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/auth/login";
     url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
+  }
+
+  // Single-portal server: the other role has nothing to open here.
+  if (isWrongPortal(role)) {
+    const redirect = redirectTo(request, "/auth/login", response);
+    const location = new URL(redirect.headers.get("location")!);
+    location.searchParams.set("error", "wrong_portal");
+    redirect.headers.set("location", location.toString());
+    return redirect;
   }
 
   const home = role === "coach" ? "/coach/dashboard" : "/player/dashboard";

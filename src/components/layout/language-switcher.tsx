@@ -19,7 +19,7 @@ export function LanguageSwitcher({ compact = false, className }: { compact?: boo
       aria-label={`${t("common.language")}: ${next === "he" ? t("common.hebrew") : t("common.english")}`}
       data-testid="language-switcher"
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-surface/60 px-3 text-sm font-medium text-muted transition-colors hover:text-fg disabled:opacity-60",
+        "inline-flex h-11 items-center gap-2 rounded-lg px-3 font-semibold transition-colors hover:bg-current/10 disabled:opacity-60",
         className,
       )}
     >

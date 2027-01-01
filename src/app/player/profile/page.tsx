@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Languages, SlidersHorizontal, User } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { requirePlayer } from "@/lib/auth/session";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -32,13 +31,13 @@ export default async function PlayerProfilePage() {
       <section className="flex items-center gap-4">
         <Avatar firstName={p.first_name} lastName={p.last_name} size="xl" />
         <div>
-          <h1 className="text-2xl font-extrabold">{p.first_name} {p.last_name}</h1>
+          <h1 className="font-display text-5xl font-bold leading-none">{p.first_name} {p.last_name}</h1>
           <p className="text-sm text-muted">{t("profile.title")}</p>
         </div>
       </section>
 
       <Card>
-        <CardHeader title={t("profile.personal")} icon={<User className="size-5" />} />
+        <CardHeader title={t("profile.personal")} />
         <CardBody>
           <dl className="divide-y divide-border">
             {rows.map(([label, value, ltr]) => (
@@ -52,14 +51,14 @@ export default async function PlayerProfilePage() {
       </Card>
 
       <Card>
-        <CardHeader title={t("profile.preferences")} icon={<SlidersHorizontal className="size-5" />} />
+        <CardHeader title={t("profile.preferences")} />
         <CardBody>
           <ProfileForm phone={p.phone} promo={p.promo_opt_in} lastMinute={p.last_minute_opt_in} />
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title={t("common.language")} icon={<Languages className="size-5" />} action={<LanguageSwitcher />} />
+        <CardHeader title={t("common.language")} action={<LanguageSwitcher />} />
       </Card>
 
       <div className="md:hidden">

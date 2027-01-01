@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Languages, Palette, Timer } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { requireCoach } from "@/lib/auth/session";
 import { PageHeader } from "@/components/ui/page-header";
@@ -21,7 +20,7 @@ export default async function SettingsPage() {
       <PageHeader title={t("settings.title")} subtitle={t("settings.subtitle")} />
       <div className="space-y-6">
         <Card>
-          <CardHeader title={t("settings.branding")} subtitle={t("settings.brandingHint")} icon={<Palette className="size-5" />} />
+          <CardHeader title={t("settings.branding")} subtitle={t("settings.brandingHint")} />
           <CardBody>
             <BrandingForm
               values={{
@@ -36,10 +35,10 @@ export default async function SettingsPage() {
           </CardBody>
         </Card>
         <Card>
-          <CardHeader title={t("settings.myLanguage")} icon={<Languages className="size-5" />} action={<LanguageSwitcher />} />
+          <CardHeader title={t("settings.myLanguage")} action={<LanguageSwitcher />} />
         </Card>
         <Card>
-          <CardHeader title={t("settings.training")} subtitle={t("settings.trainingHint")} icon={<Timer className="size-5" />} />
+          <CardHeader title={t("settings.training")} subtitle={t("settings.trainingHint")} />
           <CardBody>
             <TrainingSettingsForm settings={ctx.settings} />
           </CardBody>

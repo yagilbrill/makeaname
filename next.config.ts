@@ -15,6 +15,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Two dev servers cannot share a build folder (see scripts/dev-portals.mjs).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: false,
   poweredByHeader: false,
   turbopack: {

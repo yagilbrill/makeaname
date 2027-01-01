@@ -1,6 +1,6 @@
 # Implementation status
 
-_Last updated: 2026-12-26 — Phase 1 (Foundation) complete, plus the full database layer for later phases._
+_Last updated: 2027-01-01 — Phases 1 and 2 complete, new visual design, separate coach and player addresses._
 
 Product name: **MakeAName** (configurable — `NEXT_PUBLIC_APP_NAME` default + per-coach branding in settings).
 Language: Hebrew (RTL) by default, English (LTR) switchable per user.
@@ -9,7 +9,7 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
 
 ### Phase 1 — Foundation ✅
 - Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4, single repository.
-- Design system: navy/emerald tokens, Heebo font, reusable RTL/LTR-safe components
+- Design system: reusable RTL/LTR-safe components
   (Button, Card, Badge, Avatar, KPI card, progress bar/ring, form controls, empty state, logo).
 - i18n: Hebrew + English dictionaries with identical keys (type- and test-enforced), cookie +
   profile-persisted language switch, `<html lang dir>` server-side, Israeli formatting
@@ -47,11 +47,25 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
   assignment, manual payment confirmation, webhook-safe payment activation, credit adjustment
   (mandatory reason), extension, freeze, cancel, content progress, maintenance (expiry).
 
+### Phase 2 — Core management ✅
+- Add and edit players (details, football, parent or guardian), archive, private coach notes.
+- Invitation links: single use, 7 days, replace the previous link, shown once. They are copied and sent by
+  the coach; the app does not send email yet.
+- Player page with details, packages, sessions and payments. Program, feedback and content sections
+  arrive with Phase 4.
+- Packages for sale: create, edit, stop and resume offering. Sold packages keep their own terms.
+- Assign a package (paid or awaiting payment), confirm manual payments, adjust balance, extend, freeze,
+  cancel, and a per-package history.
+- Payments list with status filter.
+
+### Design and portals
+- New look across every screen; see `DESIGN.md`.
+- `npm run dev:portals` serves the coach on 3001 and the player on 3002 with separate sign-ins.
+
 ## Remaining (by roadmap phase)
 
 | Phase | Remaining work |
 |---|---|
-| 2 – Core management | Add/edit player form + invitations UI, full player profile (7 tabs), package templates CRUD, assign package / record payment UI, transaction history view |
 | 3 – Scheduling | Availability editor, player booking flow UI (date → slot → confirm), coach calendar (day/week/month), reschedule UI, manual session creation |
 | 4 – Player development | Programs & topics editors, session summary editor (draft/publish), content library CRUD + uploads (signed URLs), recurring-topic analysis view, player content/program/calendar pages |
 | 5 – Automation | Reminder / low-balance / renewal notifications in `run_maintenance`, last-minute slot promotions, waiting-list matching & UI |
@@ -84,21 +98,19 @@ the player home are likewise disabled and labelled until Phases 3 and 6.
 | Google Calendar | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Phase 6 |
 | SMTP provider | configured in Supabase Auth | production emails |
 
-## Test results (local, 2026-12-26)
+## Test results (local, 2027-01-01)
 
 | Suite | Result |
 |---|---|
-| Unit (Vitest) | ✅ 54 / 54 passed — credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
+| Unit (Vitest) | ✅ 62 / 62 passed — credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
 | Database (pgTAP, `supabase test db`) | ✅ 65 / 65 passed — RLS isolation (player/coach/anon/second coach), booking conflicts & overlap, idempotency, eligibility (expired/pending/no package), free & late cancellation, completion without double deduction, guard triggers, payments & duplicate webhooks |
 | Type check (`tsc`) | ✅ |
 | Lint (ESLint) | ✅ |
 | Build (`next build`) | ✅ 21 routes, Turbopack production build |
-| E2E (Playwright, against `next start` + local Supabase) | ✅ 14 / 14 passed — RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
+| E2E (Playwright, against `next start` + local Supabase) | ✅ 16 / 16 passed — RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
 
 ## Next steps
 
-1. Phase 2: player creation + invitation sending, full player profile, package templates and
-   package assignment/payment recording UI.
-2. Phase 3: availability editor and the player booking flow on top of `get_available_slots` /
+1. Phase 3: availability editor and the player booking flow on top of `get_available_slots` /
    `book_session`.
-3. Connect Vercel + Supabase staging/production and add the GitHub secrets listed above.
+2. Connect Vercel + Supabase staging/production and add the GitHub secrets listed above.

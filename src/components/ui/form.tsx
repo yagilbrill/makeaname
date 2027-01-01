@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle " +
+  "w-full rounded-xl border border-border-strong bg-bg px-3.5 py-2.5 text-base text-fg placeholder:text-subtle " +
   "transition-colors focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25 " +
   "disabled:opacity-60 aria-[invalid=true]:border-danger/60";
 
@@ -16,9 +17,12 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
-    <select className={cn(control, "h-11 appearance-none", className)} {...props}>
-      {children}
-    </select>
+    <span className={cn("relative block", className)}>
+      <select className={cn(control, "h-11 appearance-none pe-10")} {...props}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute end-3 top-3 size-5 text-primary" aria-hidden />
+    </span>
   );
 }
 
@@ -39,7 +43,7 @@ export function Field({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-fg">
+      <label htmlFor={htmlFor} className="block font-semibold text-fg">
         {label}
       </label>
       {children}
@@ -60,7 +64,7 @@ export function FormMessage({ tone, children }: { tone: "error" | "success"; chi
       role={tone === "error" ? "alert" : "status"}
       className={cn(
         "rounded-xl border px-3.5 py-2.5 text-sm",
-        tone === "error" ? "border-danger/30 bg-danger-soft text-danger" : "border-primary/30 bg-primary-soft text-primary",
+        tone === "error" ? "border-danger/30 bg-danger-soft text-danger" : "border-success/30 bg-success-soft text-success",
       )}
     >
       {children}
@@ -88,7 +92,7 @@ export function Toggle({
       <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
       <span
         aria-hidden
-        className="relative h-6 w-11 shrink-0 rounded-full bg-surface-2 transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary after:absolute after:top-0.5 after:start-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"
+        className="relative h-6 w-11 shrink-0 rounded-full bg-border-strong transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary after:absolute after:top-0.5 after:start-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5"
       />
     </label>
   );

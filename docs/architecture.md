@@ -70,10 +70,9 @@ request (classic dynamic SSR).
 
 ## Design system
 
-Tokens live in `src/app/globals.css` (`@theme`): navy `#0B1220` background, `#151F30` cards,
-`#1E293B` surfaces, emerald `#22C55E` accent, warning `#F59E0B`, error `#EF4444`, Heebo font.
-Reusable components are in `src/components/ui` (Button, Card, Badge, Avatar, KPI card,
-ProgressBar/Ring, form controls, EmptyState, Logo). Portal shells are in `src/components/layout`.
+Tokens live in `src/app/globals.css` (`@theme`); the rules for using them are in `DESIGN.md`.
+Reusable components are in `src/components/ui` (Shirt, Button, Card, Badge, Avatar,
+ProgressBar, form controls, ActionForm, EmptyState, Logo). Portal shells are in `src/components/layout`.
 
 ## Repository layout
 

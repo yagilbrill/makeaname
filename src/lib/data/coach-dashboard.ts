@@ -46,6 +46,11 @@ export async function getCoachDashboard(coachId: string, settings: CoachSettings
   const prevMonth = periodBounds("month", new Date(month.start.getTime() - DAY));
   const expiryHorizon = new Date(now.getTime() + settings.expiry_reminder_days * DAY);
 
+  const sessionColumns =
+    "id, start_time, end_time, status, training_type, plan, player_id, " +
+    "players(first_name, last_name, profile_image_path), " +
+    "player_packages(total_credits, used_credits, reserved_credits), training_locations(name)";
+
   const [
     players,
     todaySessions,
@@ -56,15 +61,12 @@ export async function getCoachDashboard(coachId: string, settings: CoachSettings
     openPayments,
     packages,
     recentSessions,
+    upcoming,
   ] = await Promise.all([
     supabase.from("players").select("id, first_name, last_name, status").eq("coach_id", coachId),
     supabase
       .from("training_sessions")
-      .select(
-        "id, start_time, end_time, status, training_type, plan, player_id, " +
-          "players(first_name, last_name, profile_image_path), " +
-          "player_packages(total_credits, used_credits, reserved_credits), training_locations(name)",
-      )
+      .select(sessionColumns)
       .eq("coach_id", coachId)
       .gte("start_time", today.start.toISOString())
       .lt("start_time", today.end.toISOString())
@@ -114,9 +116,17 @@ export async function getCoachDashboard(coachId: string, settings: CoachSettings
       .gte("start_time", new Date(now.getTime() - 120 * DAY).toISOString())
       .lt("start_time", new Date(now.getTime() + 7 * DAY).toISOString())
       .order("start_time", { ascending: false }),
+    supabase
+      .from("training_sessions")
+      .select(sessionColumns)
+      .eq("coach_id", coachId)
+      .eq("status", "scheduled")
+      .gte("start_time", today.end.toISOString())
+      .order("start_time")
+      .limit(3),
   ]);
 
-  for (const result of [players, todaySessions, revenueMonth, revenuePrev, openPayments, packages, recentSessions]) {
+  for (const result of [players, todaySessions, revenueMonth, revenuePrev, openPayments, packages, recentSessions, upcoming]) {
     if (result.error) throw result.error;
   }
 
@@ -131,6 +141,18 @@ export async function getCoachDashboard(coachId: string, settings: CoachSettings
   const packageRows = packages.data ?? [];
   const activePackages = packageRows.filter((p) => p.status === "active" && p.expires_at && new Date(p.expires_at) >= now);
   const expiring = activePackages.filter((p) => new Date(p.expires_at!) <= expiryHorizon);
+
+  // Sessions left per player with a package in use, lowest first.
+  const balances = activePlayers
+    .map((p) => ({
+      playerId: p.id,
+      playerName: nameOf.get(p.id)!,
+      packages: activePackages.filter((pkg) => pkg.player_id === p.id),
+    }))
+    .filter((p) => p.packages.length > 0)
+    .map(({ packages: own, ...p }) => ({ ...p, remaining: own.reduce((n, pkg) => n + availableCredits(pkg), 0) }))
+    .sort((a, b) => a.remaining - b.remaining)
+    .slice(0, 8);
 
   const monthRevenue = sum(revenueMonth.data);
   const prevMonthRevenue = sum(revenuePrev.data);
@@ -214,6 +236,8 @@ export async function getCoachDashboard(coachId: string, settings: CoachSettings
       expiringPackages: expiring.length,
     },
     today: todayRows,
+    upcoming: (upcoming.data ?? []) as unknown as TodaySession[],
+    balances,
     actionItems: items,
   };
 }

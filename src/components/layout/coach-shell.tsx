@@ -2,147 +2,164 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Bell, Menu, X } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { Logo } from "@/components/ui/logo";
-import { Avatar } from "@/components/ui/avatar";
-import { coachNav } from "./nav-config";
+import { coachNav, type NavItem } from "./nav-config";
 import { NavIcon } from "./nav-icon";
+import { PortalBadge } from "./portal-badge";
 import { LanguageSwitcher } from "./language-switcher";
 
-function NavLinks({ unread, onNavigate }: { unread: number; onNavigate?: () => void }) {
-  const { t } = useI18n();
-  const pathname = usePathname();
+const MAX_BAR_ITEMS = 7;
+const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+function Unread({ count, className }: { count: number; className?: string }) {
+  if (count === 0) return null;
   return (
-    <nav className="flex flex-col gap-1" aria-label={t("nav.coachPortal")}>
-      {coachNav.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-        if (!item.ready) {
-          return (
-            <span
-              key={item.href}
-              aria-disabled="true"
-              className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-subtle"
-            >
-              <NavIcon name={item.icon} />
-              <span className="flex-1">{t(item.label)}</span>
-              <span className="rounded-md bg-surface px-1.5 py-0.5 text-[10px] font-medium">{t("common.soon")}</span>
-            </span>
-          );
-        }
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-              active ? "bg-primary-soft text-primary" : "text-muted hover:bg-surface hover:text-fg",
-            )}
-          >
-            <NavIcon name={item.icon} />
-            <span className="flex-1">{t(item.label)}</span>
-            {item.icon === "notifications" && unread > 0 && (
-              <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-bg tabular">
-                {unread}
-              </span>
-            )}
-          </Link>
-        );
-      })}
-    </nav>
+    <span className={cn("grid min-w-5 place-items-center rounded-full bg-sky px-1 text-xs font-bold leading-5 text-fg tabular", className)}>
+      {count}
+    </span>
   );
 }
 
 export function CoachShell({
   children,
   businessName,
-  tagline,
   coachName,
   unread,
   signOut,
 }: {
   children: ReactNode;
   businessName: string;
-  tagline: string | null;
   coachName: string;
   unread: number;
   signOut: ReactNode;
 }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [first, ...rest] = coachName.split(" ");
+  const pathname = usePathname();
+  const menu = useRef<HTMLDialogElement>(null);
+  useEffect(() => menu.current?.close(), [pathname]);
 
-  const sidebar = (
-    <div className="flex h-full flex-col gap-6 p-5">
-      <Logo name={businessName} tagline={tagline} />
-      <NavLinks unread={unread} onNavigate={() => setOpen(false)} />
-      <div className="mt-auto space-y-3 border-t border-border pt-4">
-        <div className="flex items-center gap-3">
-          <Avatar firstName={first ?? ""} lastName={rest.join(" ")} size="sm" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{coachName}</p>
-            <p className="text-xs text-muted">{t("nav.coachPortal")}</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <LanguageSwitcher />
-          {signOut}
-        </div>
-      </div>
-    </div>
-  );
+  const bar = coachNav.filter((i) => i.ready && i.icon !== "notifications" && i.icon !== "settings").slice(0, MAX_BAR_ITEMS);
+  const bottom = ["dashboard", "players", "calendar", "payments"]
+    .map((icon) => coachNav.find((i) => i.icon === icon && i.ready))
+    .filter((i): i is NavItem => Boolean(i));
+  const openMenu = () => menu.current?.showModal();
 
   return (
-    <div className="min-h-dvh lg:flex">
-      {/* Desktop sidebar (start side: right in RTL, left in LTR) */}
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 border-e border-border bg-card/60 backdrop-blur lg:block">
-        {sidebar}
-      </aside>
-
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-bg/85 px-4 py-3 backdrop-blur lg:hidden">
-        <Logo name={businessName} />
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label={t("nav.menu")}
-          aria-expanded={open}
-          className="grid size-10 place-items-center rounded-xl border border-border bg-surface"
-        >
-          <Menu className="size-5" />
-        </button>
-      </header>
-
-      {/* Mobile drawer */}
-      {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/60"
-            aria-label={t("common.close")}
-            onClick={() => setOpen(false)}
-          />
-          <div className="absolute inset-y-0 start-0 w-80 max-w-[85vw] overflow-y-auto border-e border-border bg-card animate-fade-in">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label={t("common.close")}
-              className="absolute end-3 top-3 grid size-9 place-items-center rounded-xl text-muted hover:bg-surface"
+    <div className="min-h-dvh pb-20 md:pb-0">
+      <header className="on-claret sticky top-0 z-30 bg-primary text-white">
+        <div className="mx-auto flex h-16 max-w-[88rem] items-center gap-4 px-4 sm:px-6 lg:h-20 lg:px-10">
+          <Link href="/coach/dashboard" className="min-w-0"><Logo name={businessName} /></Link>
+          <PortalBadge portal="coach" label={t("nav.coachScreen")} />
+          <nav className="hidden items-center gap-5 ps-3 lg:flex" aria-label={t("nav.coachPortal")}>
+            {bar.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "whitespace-nowrap border-b-3 py-1.5 font-semibold transition-colors",
+                    active ? "border-sky" : "border-transparent hover:border-white/50",
+                  )}
+                >
+                  {t(item.label)}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="ms-auto flex items-center gap-1">
+            <Link
+              href="/coach/notifications"
+              aria-label={t("nav.notifications")}
+              className="relative grid size-11 place-items-center rounded-lg hover:bg-white/10"
             >
-              <X className="size-5" />
+              <Bell className="size-5" aria-hidden />
+              <Unread count={unread} className="absolute end-0 top-0" />
+            </Link>
+            <button type="button" onClick={openMenu} aria-label={t("nav.menu")} className="hidden size-11 md:grid place-items-center rounded-lg hover:bg-white/10">
+              <Menu className="size-6" aria-hidden />
             </button>
-            {sidebar}
           </div>
         </div>
-      )}
+      </header>
 
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <div className="mx-auto max-w-7xl">{children}</div>
+      <dialog
+        ref={menu}
+        aria-label={t("nav.menu")}
+        onClick={(e) => e.target === e.currentTarget && menu.current?.close()}
+        className="on-claret m-0 ms-auto h-dvh max-h-none w-80 max-w-[88vw] bg-primary text-white backdrop:bg-fg/60"
+      >
+        <div className="flex min-h-full flex-col p-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="truncate text-lg font-bold">{coachName}</p>
+            <button type="button" onClick={() => menu.current?.close()} aria-label={t("common.close")} className="grid size-11 place-items-center rounded-lg hover:bg-white/10">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <nav className="mt-4 flex flex-col" aria-label={t("nav.menu")}>
+            {coachNav.map((item) =>
+              item.ready ? (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-3 font-semibold",
+                    isActive(pathname, item.href) ? "bg-sky text-fg" : "hover:bg-white/10",
+                  )}
+                >
+                  <NavIcon name={item.icon} />
+                  <span className="flex-1">{t(item.label)}</span>
+                  {item.icon === "notifications" && <Unread count={unread} />}
+                </Link>
+              ) : (
+                <span key={item.href} aria-disabled="true" className="flex cursor-not-allowed items-center gap-3 px-3 py-3 text-white/65">
+                  <NavIcon name={item.icon} />
+                  <span className="flex-1">{t(item.label)}</span>
+                  <span className="text-sm">{t("common.soon")}</span>
+                </span>
+              ),
+            )}
+          </nav>
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/25 pt-4">
+            <LanguageSwitcher />
+            {signOut}
+          </div>
+        </div>
+      </dialog>
+
+      <main className="overflow-x-clip px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="mx-auto max-w-[83rem]">{children}</div>
       </main>
+
+      <nav
+        aria-label={t("nav.coachPortal")}
+        className="on-claret fixed inset-x-0 bottom-0 z-20 flex bg-primary pb-[env(safe-area-inset-bottom)] text-white md:hidden"
+      >
+        {bottom.map((item) => {
+          const active = isActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn("flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-semibold", active && "text-sky")}
+            >
+              <NavIcon name={item.icon} />
+              {t(item.label)}
+            </Link>
+          );
+        })}
+        <button type="button" onClick={openMenu} className="flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-semibold">
+          <Menu className="size-5" aria-hidden />
+          {t("nav.menu")}
+        </button>
+      </nav>
     </div>
   );
 }

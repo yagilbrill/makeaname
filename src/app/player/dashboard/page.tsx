@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, CalendarClock, Clock, ExternalLink, MapPin, MessageSquareQuote, Target } from "lucide-react";
+import { ExternalLink, MapPin, MessageSquareQuote } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { requirePlayer } from "@/lib/auth/session";
 import { getPlayerHome } from "@/lib/data/player-home";
 import { formatDayLabel, formatTime } from "@/lib/format";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress";
@@ -62,49 +61,35 @@ export default async function PlayerDashboardPage() {
   const activeTopics = data.topics.filter((tp) => tp.status !== "completed");
 
   return (
-    <div className="space-y-5">
-      {/* Greeting */}
-      <section className="flex items-center gap-4">
-        <Avatar firstName={ctx.player.first_name} lastName={ctx.player.last_name} size="lg" />
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t(greetingKey(now), { name: ctx.player.first_name })}</h1>
-          <p className="text-sm text-muted">{ctx.branding.tagline ?? t("meta.tagline")}</p>
-        </div>
-      </section>
+    <div className="space-y-6">
+      <section className="band -mt-6 bg-sky py-7 md:-mt-8 md:py-10">
+        <h1 className="font-display text-5xl font-bold leading-none sm:text-6xl">{t(greetingKey(now), { name: ctx.player.first_name })}</h1>
+        <div className="mt-6 grid gap-x-12 gap-y-9 md:grid-cols-[1.25fr_1fr]">
+          <PackageCard packages={data.packages} playerStatus={ctx.player.status} dict={dict} locale={locale} settings={ctx.settings} />
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <PackageCard packages={data.packages} playerStatus={ctx.player.status} dict={dict} locale={locale} settings={ctx.settings} />
-
-        {/* Next session */}
-        <Card data-testid="next-session">
-          <CardHeader title={t("playerHome.nextSession")} icon={<CalendarClock className="size-5" />} />
-          <CardBody>
+          <section data-testid="next-session" className="border-t-2 border-primary pt-6 md:border-t-0 md:pt-0">
+            <h2 className="font-display text-4xl font-bold leading-none">{t("playerHome.nextSession")}</h2>
             {next ? (
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xl font-bold">{formatDayLabel(next.start_time, locale)}</p>
-                    <p className="mt-1 inline-flex items-center gap-1.5 text-muted tabular" dir="ltr">
-                      <Clock className="size-4" aria-hidden />
-                      {formatTime(next.start_time, locale)}–{formatTime(next.end_time, locale)}
-                    </p>
-                  </div>
-                  <SessionStatusBadge status={next.status} dict={dict} />
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge tone="success">{t("playerHome.startsIn", { time: timeUntil(new Date(next.start_time), now, t) })}</Badge>
+              <div className="mt-3 space-y-3">
+                <div>
+                  <p className="text-xl font-bold">{formatDayLabel(next.start_time, locale)}</p>
+                  <time dateTime={next.start_time} className="block font-display text-7xl font-bold leading-[0.95] text-primary tabular">
+                    {formatTime(next.start_time, locale)}
+                  </time>
+                  <p className="font-semibold">{t("playerHome.startsIn", { time: timeUntil(new Date(next.start_time), now, t) })}</p>
                   {next.training_locations && (
-                    <Badge>
-                      <MapPin className="size-3" aria-hidden />
+                    <p className="mt-1 flex items-center gap-1.5">
+                      <MapPin className="size-4 shrink-0" aria-hidden />
                       {next.training_locations.name}
-                    </Badge>
+                    </p>
                   )}
                 </div>
+                {next.status !== "scheduled" && <SessionStatusBadge status={next.status} dict={dict} />}
                 {next.plan && (
-                  <div className="rounded-xl bg-surface/60 p-3">
-                    <p className="text-xs font-semibold text-muted">{t("playerHome.prepTitle")}</p>
-                    <p className="mt-1 text-sm">{next.plan}</p>
-                  </div>
+                  <p>
+                    <span className="block font-bold">{t("playerHome.prepTitle")}</span>
+                    {next.plan}
+                  </p>
                 )}
                 {next.status === "scheduled" && (
                   <CancelSession
@@ -116,15 +101,15 @@ export default async function PlayerDashboardPage() {
                 )}
               </div>
             ) : (
-              <EmptyState icon={<CalendarClock className="size-5" />} title={t("playerHome.noUpcoming")} />
+              <p className="mt-3">{t("playerHome.noUpcoming")}</p>
             )}
-          </CardBody>
-        </Card>
-      </div>
+          </section>
+        </div>
+      </section>
 
       {/* My program */}
       <Card>
-        <CardHeader title={t("playerHome.myProgram")} subtitle={data.program?.title} icon={<Target className="size-5" />} />
+        <CardHeader title={t("playerHome.myProgram")} subtitle={data.program?.title} />
         <CardBody>
           {data.program ? (
             <div className="grid gap-6 lg:grid-cols-2">
@@ -157,7 +142,7 @@ export default async function PlayerDashboardPage() {
                   </div>
                 </div>
                 {data.feedback?.player_feedback && (
-                  <figure className="rounded-xl border border-primary/20 bg-primary-soft/40 p-4">
+                  <figure className="rounded-xl bg-surface p-4">
                     <figcaption className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
                       <MessageSquareQuote className="size-4" aria-hidden />
                       {t("playerHome.recentFeedback")}
@@ -175,7 +160,7 @@ export default async function PlayerDashboardPage() {
 
       {/* Recommended content */}
       <Card>
-        <CardHeader title={t("playerHome.recommended")} icon={<BookOpen className="size-5" />} />
+        <CardHeader title={t("playerHome.recommended")} />
         <CardBody>
           {data.content.length === 0 ? (
             <EmptyState title={t("playerHome.noContent")} />
@@ -197,7 +182,7 @@ export default async function PlayerDashboardPage() {
                     </div>
                   </>
                 );
-                const cls = "block h-full rounded-2xl border border-border bg-surface/40 p-4 transition-colors hover:border-border-strong";
+                const cls = "block h-full rounded-xl bg-surface p-4 transition-colors hover:bg-surface-2";
                 return (
                   <li key={c.id}>
                     {href ? (

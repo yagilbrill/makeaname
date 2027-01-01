@@ -7,6 +7,7 @@ import { isLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isDemoLoginEnabled, publicEnv } from "@/lib/env";
+import { isWrongPortal } from "@/lib/portal";
 import { rateLimit } from "@/lib/rate-limit";
 import { hashInvitationToken, invitationState } from "@/lib/auth/invitations";
 import {
@@ -38,6 +39,11 @@ async function finishSignIn(supabase: ServerClient, next: string | null): Promis
     await supabase.auth.signOut();
     redirect("/auth/login?error=no_access");
   }
+  if (isWrongPortal(profile.role)) {
+    // Local scope: do not end this user's session in their own portal.
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/auth/login?error=wrong_portal");
+  }
   if (isLocale(profile.locale)) {
     (await cookies()).set(LOCALE_COOKIE, profile.locale, {
       path: "/",
@@ -68,7 +74,7 @@ export async function demoSignIn(formData: FormData): Promise<void> {
   const email = emailSchema.safeParse(formData.get("email"));
   if (!email.success || !email.data.endsWith("@makeaname.dev")) redirect("/auth/login");
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   const { error } = await supabase.auth.signInWithPassword({ email: email.data, password: "demo1234" });
   if (error) redirect("/auth/login?error=demo");
   await finishSignIn(supabase, null);

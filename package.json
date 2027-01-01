@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:portals": "node scripts/dev-portals.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

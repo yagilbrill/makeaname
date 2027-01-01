@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LayoutGrid, Rows3, Search, Users } from "lucide-react";
+import { LayoutGrid, Rows3, Search, UserPlus, Users } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import type { TranslationKey } from "@/i18n/translate";
 import { requireCoach } from "@/lib/auth/session";
 import { filterPlayers, listPlayers, PLAYER_FILTERS, type PlayerFilter } from "@/lib/data/players";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
+import { Shirt } from "@/components/ui/shirt";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PackageStatusBadge, PaymentStatusBadge, PlayerStatusBadge } from "@/components/coach/status-badges";
@@ -55,7 +57,9 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
         title={t("players.title")}
         subtitle={t("players.subtitle", { count: all.length })}
         actions={
-          <div className="flex rounded-xl border border-border bg-surface p-1">
+          <>
+          <ButtonLink href="/coach/players/new" icon={<UserPlus className="size-5" aria-hidden />}>{t("manage.addPlayer")}</ButtonLink>
+          <div className="flex rounded-lg border border-border-strong p-1">
             {(["cards", "table"] as const).map((v) => (
               <Link
                 key={v}
@@ -63,7 +67,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
                 aria-current={view === v ? "true" : undefined}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm",
-                  view === v ? "bg-card text-fg shadow" : "text-muted hover:text-fg",
+                  view === v ? "bg-primary text-white" : "hover:bg-primary-soft",
                 )}
               >
                 {v === "cards" ? <LayoutGrid className="size-4" /> : <Rows3 className="size-4" />}
@@ -71,6 +75,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
               </Link>
             ))}
           </div>
+          </>
         }
       />
 
@@ -85,7 +90,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
             name="q"
             defaultValue={query ?? ""}
             placeholder={t("players.searchPlaceholder")}
-            className="h-11 w-full rounded-xl border border-border bg-surface ps-10 pe-4 text-sm placeholder:text-subtle focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25"
+            className="h-12 w-full rounded-lg border border-border-strong bg-bg ps-10 pe-4 placeholder:text-subtle focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/25"
           />
         </label>
       </form>
@@ -93,7 +98,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
       <nav className="mb-6 flex flex-wrap gap-2" aria-label={t("common.all")}>
         <Link
           href={href({ filter: null })}
-          className={cn("rounded-full border px-3 py-1.5 text-sm", !filter ? "border-primary/40 bg-primary-soft text-primary" : "border-border text-muted hover:text-fg")}
+          className={cn("rounded-lg border px-3 py-2 font-semibold", !filter ? "border-primary bg-primary text-white" : "border-border-strong hover:bg-primary-soft")}
         >
           {t("common.all")}
         </Link>
@@ -101,7 +106,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
           <Link
             key={f}
             href={href({ filter: f })}
-            className={cn("rounded-full border px-3 py-1.5 text-sm", filter === f ? "border-primary/40 bg-primary-soft text-primary" : "border-border text-muted hover:text-fg")}
+            className={cn("rounded-lg border px-3 py-2 font-semibold", filter === f ? "border-primary bg-primary text-white" : "border-border-strong hover:bg-primary-soft")}
           >
             {t(filterLabels[f])}
           </Link>
@@ -122,9 +127,13 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
             <li key={p.id}>
               <Card className="h-full p-5">
                 <div className="flex items-start gap-3">
-                  <Avatar firstName={p.firstName} lastName={p.lastName} size="lg" />
+                  {p.remaining === null || !(p.packageStatus === "active" || p.packageStatus === "low_balance") ? (
+                    <Avatar firstName={p.firstName} lastName={p.lastName} size="lg" />
+                  ) : (
+                    <Shirt value={p.remaining} label={t("coachDashboard.shirtLabel", { count: p.remaining })} className="w-16 shrink-0" />
+                  )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-bold">{p.firstName} {p.lastName}</p>
+                    <Link href={`/coach/players/${p.id}`} className="block truncate text-lg font-bold hover:underline">{p.firstName} {p.lastName}</Link>
                     <p className="truncate text-sm text-muted">
                       {[p.position, p.level ? (dict.levels as Record<string, string>)[p.level] : null].filter(Boolean).join(" · ") || dash}
                     </p>
@@ -173,7 +182,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
                     <div className="flex items-center gap-3">
                       <Avatar firstName={p.firstName} lastName={p.lastName} size="sm" />
                       <div>
-                        <p className="font-semibold">{p.firstName} {p.lastName}</p>
+                        <Link href={`/coach/players/${p.id}`} className="font-semibold hover:underline">{p.firstName} {p.lastName}</Link>
                         <p className="text-xs text-muted" dir="ltr">{p.email}</p>
                       </div>
                     </div>

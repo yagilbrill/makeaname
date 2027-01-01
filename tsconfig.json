@@ -28,7 +28,11 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    ".next-coach/types/**/*.ts",
+    ".next-coach/dev/types/**/*.ts",
+    ".next-player/types/**/*.ts",
+    ".next-player/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

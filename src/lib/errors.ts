@@ -17,6 +17,16 @@ const KNOWN_CODES = new Set<keyof Dictionary["errors"]>([
   "credits_below_committed",
   "invalid_phone",
   "validation",
+  "player_not_found",
+  "template_not_found",
+  "package_not_found",
+  "package_not_extendable",
+  "package_has_booked_sessions",
+  "expiry_in_past",
+  "payment_not_found",
+  "payment_not_pending",
+  "invalid_payment_method",
+  "invalid_amount",
 ]);
 
 export type AppErrorCode = keyof Dictionary["errors"];

@@ -9,7 +9,7 @@ export function SignOutButton({ label, className, iconOnly }: { label: string; c
         type="submit"
         aria-label={label}
         className={cn(
-          "inline-flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-fg",
+          "inline-flex h-11 items-center gap-2 rounded-lg px-3 font-semibold transition-colors hover:bg-white/10",
           className,
         )}
       >

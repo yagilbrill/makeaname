@@ -28,6 +28,11 @@ export const publicEnv = {
   },
 };
 
+/** Where players open the app. Differs from appUrl only when each portal has its own server. */
+export function playerAppUrl(): string {
+  return process.env.PLAYER_APP_URL || publicEnv.appUrl;
+}
+
 /**
  * Demo quick-login is available only in local development, and only when
  * explicitly enabled. It is impossible to enable in a production build.

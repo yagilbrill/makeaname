@@ -5,7 +5,7 @@ export type BadgeTone = "neutral" | "success" | "warning" | "danger" | "info";
 
 const tones: Record<BadgeTone, string> = {
   neutral: "bg-surface text-muted border-border",
-  success: "bg-primary-soft text-primary border-primary/25",
+  success: "bg-success-soft text-success border-success/25",
   warning: "bg-warning-soft text-warning border-warning/25",
   danger: "bg-danger-soft text-danger border-danger/25",
   info: "bg-info-soft text-info border-info/25",
@@ -25,7 +25,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap",
         tones[tone],
         className,
       )}
