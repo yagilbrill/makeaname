@@ -15,7 +15,7 @@ export interface NavItem {
 export const coachNav: NavItem[] = [
   { href: "/coach/dashboard", label: "nav.dashboard", icon: "dashboard", ready: true },
   { href: "/coach/players", label: "nav.players", icon: "players", ready: true },
-  { href: "/coach/calendar", label: "nav.calendar", icon: "calendar", ready: false },
+  { href: "/coach/calendar", label: "nav.calendar", icon: "calendar", ready: true },
   { href: "/coach/packages", label: "nav.packages", icon: "packages", ready: true },
   { href: "/coach/payments", label: "nav.payments", icon: "payments", ready: true },
   { href: "/coach/programs", label: "nav.programs", icon: "programs", ready: false },
@@ -28,7 +28,7 @@ export const coachNav: NavItem[] = [
 
 export const playerNav: NavItem[] = [
   { href: "/player/dashboard", label: "nav.home", icon: "home", ready: true },
-  { href: "/player/calendar", label: "nav.myCalendar", icon: "calendar", ready: false },
+  { href: "/player/calendar", label: "nav.myCalendar", icon: "calendar", ready: true },
   { href: "/player/program", label: "nav.myProgram", icon: "programs", ready: false },
   { href: "/player/content", label: "nav.learning", icon: "content", ready: false },
   { href: "/player/profile", label: "nav.myProfile", icon: "profile", ready: true },

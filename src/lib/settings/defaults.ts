@@ -7,7 +7,7 @@ export const coachSettingsSchema = z.object({
   cancellation_window_hours: z.number().int().min(0).max(168).default(24),
   late_cancellation_policy: z.enum(["deduct", "approval"]).default("deduct"),
   min_booking_notice_hours: z.number().int().min(0).max(168).default(3),
-  max_advance_booking_days: z.number().int().min(1).max(365).default(30),
+  max_advance_booking_days: z.number().int().min(1).max(365).default(90),
   max_sessions_per_day: z.number().int().min(1).max(30).default(8),
   default_package_validity_days: z.number().int().min(1).max(730).default(90),
   low_balance_threshold: z.number().int().min(0).max(10).default(2),

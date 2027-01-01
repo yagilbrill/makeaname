@@ -84,15 +84,21 @@ function zoneOffsetMs(instant: Date, timeZone: string): number {
   return asUtc - instant.getTime();
 }
 
-/** UTC instant of local midnight for a YYYY-MM-DD date in the time zone. */
-export function zonedMidnight(dateKey: string, timeZone = APP_TIME_ZONE): Date {
+/** UTC instant of a local wall-clock time (YYYY-MM-DD, HH:MM) in the time zone. */
+export function zonedDateTime(dateKey: string, time: string, timeZone = APP_TIME_ZONE): Date {
   const [y, m, d] = dateKey.split("-").map(Number);
-  const guess = new Date(Date.UTC(y, m - 1, d));
+  const [hh, mm] = time.split(":").map(Number);
+  const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
   const offset = zoneOffsetMs(guess, timeZone);
   const result = new Date(guess.getTime() - offset);
   // Re-check in case the offset differs at the actual instant (DST edge).
   const offset2 = zoneOffsetMs(result, timeZone);
   return offset2 === offset ? result : new Date(guess.getTime() - offset2);
+}
+
+/** UTC instant of local midnight for a YYYY-MM-DD date in the time zone. */
+export function zonedMidnight(dateKey: string, timeZone = APP_TIME_ZONE): Date {
+  return zonedDateTime(dateKey, "00:00", timeZone);
 }
 
 export function addDaysToKey(dateKey: string, days: number): string {

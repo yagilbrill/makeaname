@@ -1,6 +1,6 @@
 # Implementation status
 
-_Last updated: 2027-01-01 — Phases 1 and 2 complete, new visual design, separate coach and player addresses._
+_Last updated: 2027-01-01 — Phases 1 and 2 and booking complete, new visual design, separate coach and player addresses._
 
 Product name: **MakeAName** (configurable — `NEXT_PUBLIC_APP_NAME` default + per-coach branding in settings).
 Language: Hebrew (RTL) by default, English (LTR) switchable per user.
@@ -58,6 +58,12 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
   cancel, and a per-package history.
 - Payments list with status filter.
 
+### Phase 3 — Booking and calendar ✅ (waiting list still to come)
+- Coach week calendar: book for a player, move, cancel, complete, no-show, approve late cancellations,
+  session plan.
+- Working hours, time off, extra hours and locations. Time off shows how many sessions are already booked then.
+- Player calendar: book, move and cancel within the coach's rules; only times the package covers are offered.
+
 ### Design and portals
 - New look across every screen; see `DESIGN.md`.
 - `npm run dev:portals` serves the coach on 3001 and the player on 3002 with separate sign-ins.
@@ -66,15 +72,15 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
 
 | Phase | Remaining work |
 |---|---|
-| 3 – Scheduling | Availability editor, player booking flow UI (date → slot → confirm), coach calendar (day/week/month), reschedule UI, manual session creation |
+| 3 – Scheduling | Month view, waiting list |
 | 4 – Player development | Programs & topics editors, session summary editor (draft/publish), content library CRUD + uploads (signed URLs), recurring-topic analysis view, player content/program/calendar pages |
 | 5 – Automation | Reminder / low-balance / renewal notifications in `run_maintenance`, last-minute slot promotions, waiting-list matching & UI |
 | 6 – Integrations | **Grow** hosted checkout + verified webhook (`/api/webhooks/grow`) → `mark_payment_paid`, Google Calendar OAuth/sync, email/web push channels |
 | 7 – Analytics & production | Analytics charts, revenue reports + CSV export, data export/deletion, monitoring, production rollout |
 
 Navigation items for unbuilt screens are shown **disabled with a “בקרוב / Soon” label** — there are
-no dead links or buttons that silently do nothing. The *book session* and *renew package* buttons on
-the player home are likewise disabled and labelled until Phases 3 and 6.
+no dead links or buttons that silently do nothing. Players who cannot book see the reason
+instead of the *book session* button. Online renewal arrives with Phase 6.
 
 ## Known limitations
 
@@ -102,15 +108,14 @@ the player home are likewise disabled and labelled until Phases 3 and 6.
 
 | Suite | Result |
 |---|---|
-| Unit (Vitest) | ✅ 62 / 62 passed — credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
-| Database (pgTAP, `supabase test db`) | ✅ 65 / 65 passed — RLS isolation (player/coach/anon/second coach), booking conflicts & overlap, idempotency, eligibility (expired/pending/no package), free & late cancellation, completion without double deduction, guard triggers, payments & duplicate webhooks |
+| Unit (Vitest) | ✅ 68 / 68 passed — credits, eligibility, expiry, cancellation policy, renewal, formatting/time zones, i18n parity, invitations, validation, rate limit, notifications |
+| Database (pgTAP, `supabase test db`) | ✅ 66 / 66 passed — RLS isolation (player/coach/anon/second coach), booking conflicts & overlap, idempotency, eligibility (expired/pending/no package), free & late cancellation, completion without double deduction, guard triggers, payments & duplicate webhooks |
 | Type check (`tsc`) | ✅ |
 | Lint (ESLint) | ✅ |
 | Build (`next build`) | ✅ 21 routes, Turbopack production build |
-| E2E (Playwright, against `next start` + local Supabase) | ✅ 16 / 16 passed — RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
+| E2E (Playwright, against `next start` + local Supabase) | ✅ 20 / 20 passed — booking, moving and canceling, time off, coach booking, RTL default + English switch, auth redirects, wrong password, invalid invitation, role separation, coach dashboard, players search/filter/table, branding rename, player home (desktop + mobile), expired-package explanation, profile save |
 
 ## Next steps
 
-1. Phase 3: availability editor and the player booking flow on top of `get_available_slots` /
-   `book_session`.
+1. Phase 4: training programs, session summaries and the content library.
 2. Connect Vercel + Supabase staging/production and add the GitHub secrets listed above.

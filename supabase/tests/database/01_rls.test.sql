@@ -35,7 +35,7 @@ create or replace function tests.put(k text, v text) returns void language sql a
 create or replace function tests.get(k text) returns text language sql as $f$ select current_setting('tests.' || k) $f$;
 grant execute on all functions in schema tests to authenticated, anon, service_role;
 
-select plan(22);
+select plan(23);
 
 -- ---------------------------------------------------------------- player view
 select tests.login_as('player01@makeaname.dev');
@@ -97,8 +97,13 @@ select tests.login_as('coach2@test.dev');
 select is((select count(*) from public.players)::int, 0, 'a coach cannot see another coach''s players');
 select is((select count(*) from public.payments)::int, 0, 'a coach cannot see another coach''s payments');
 
+-- Compare with the real total (read without RLS), not a fixed number: players may have been added.
+select tests.logout();
+select set_config('tests.own_players', (select count(*) from public.players p join public.coaches c on c.id = p.coach_id
+  join auth.users u on u.id = c.user_id where u.email = 'coach@makeaname.dev')::text, false);
 select tests.login_as('coach@makeaname.dev');
-select is((select count(*) from public.players)::int, 16, 'coach sees all of their own players');
+select is((select count(*) from public.players)::int, current_setting('tests.own_players')::int, 'coach sees all of their own players');
+select cmp_ok(current_setting('tests.own_players')::int, '>=', 16, 'the demo players are present');
 select is((select count(*) from public.player_private_notes)::int, 16, 'coach sees their private notes');
 
 select * from finish();

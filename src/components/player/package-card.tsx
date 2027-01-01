@@ -14,7 +14,7 @@ import {
 } from "@/lib/packages/credits";
 import type { CoachSettings } from "@/lib/settings/defaults";
 import { Shirt } from "@/components/ui/shirt";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { PackageStatusBadge } from "@/components/coach/status-badges";
 
 interface Pkg extends PackageCredits {
@@ -104,13 +104,13 @@ export function PackageCard({
             ))}
           </ul>
         )}
-        {/* Self-booking ships with the calendar; the button is disabled and explained, never a dead link. */}
-        <Button size="lg" className="w-full" disabled icon={<CalendarPlus className="size-5" aria-hidden />} data-testid="book-session">
-          {dict.playerHome.bookSession}
-        </Button>
-        <p className="text-center text-sm">
-          {eligibility.eligible ? dict.playerHome.bookingSoon : dict.eligibility[eligibility.reason]}
-        </p>
+        {eligibility.eligible ? (
+          <ButtonLink href="/player/calendar#book" size="lg" className="w-full" icon={<CalendarPlus className="size-5" aria-hidden />} data-testid="book-session">
+            {dict.playerHome.bookSession}
+          </ButtonLink>
+        ) : (
+          <p className="font-semibold">{dict.eligibility[eligibility.reason]}</p>
+        )}
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { getI18n } from "@/i18n/server";
 import type { TranslationKey } from "@/i18n/translate";
 import { requireCoach } from "@/lib/auth/session";
 import { getCoachDashboard, percentChange, type ActionItem, type ActionItemKind, type TodaySession } from "@/lib/data/coach-dashboard";
-import { formatCurrency, formatDate, formatDateTime, formatDayLabel, formatTime } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime, formatDayLabel, formatTime, localDateKey } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { PLAYER_CAPACITY_TARGET } from "@/lib/settings/defaults";
 import { buttonClasses } from "@/components/ui/button";
@@ -40,6 +40,7 @@ function actionTarget(item: ActionItem): { href: string; label: TranslationKey }
     case "expiring": return { href: `${base}?tab=packages`, label: "coachDashboard.doRenew" };
     case "unpaid":
     case "failed_payment": return { href: `${base}?tab=payments`, label: "coachDashboard.doPayment" };
+    case "pending_approval": return { href: "/coach/calendar" + (item.at ? `?day=${localDateKey(item.at)}` : ""), label: "coachDashboard.doView" };
     default: return { href: base, label: "coachDashboard.doView" };
   }
 }
@@ -176,7 +177,7 @@ export default async function CoachDashboardPage() {
     return (
       <li>
         {showDay && <p className="font-semibold">{formatDayLabel(session.start_time, locale)}</p>}
-        <time dateTime={session.start_time} className={cn("block font-display text-7xl font-bold leading-[0.95] tabular", isLive ? "text-primary" : "text-muted")}>
+        <time dateTime={session.start_time} className={cn("block text-6xl font-bold leading-none tabular", isLive ? "text-primary" : "text-muted")}>
           {formatTime(session.start_time, locale)}
         </time>
         <Link href={`/coach/players/${session.player_id}`} className="text-xl font-bold hover:underline">

@@ -73,7 +73,7 @@ export default async function PlayerDashboardPage() {
               <div className="mt-3 space-y-3">
                 <div>
                   <p className="text-xl font-bold">{formatDayLabel(next.start_time, locale)}</p>
-                  <time dateTime={next.start_time} className="block font-display text-7xl font-bold leading-[0.95] text-primary tabular">
+                  <time dateTime={next.start_time} className="my-1 block text-6xl font-bold leading-none text-primary tabular">
                     {formatTime(next.start_time, locale)}
                   </time>
                   <p className="font-semibold">{t("playerHome.startsIn", { time: timeUntil(new Date(next.start_time), now, t) })}</p>

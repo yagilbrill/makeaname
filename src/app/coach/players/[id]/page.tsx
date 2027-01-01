@@ -192,7 +192,7 @@ export default async function PlayerPage({
                 const live = s.status === "scheduled" || s.status === "pending_approval";
                 return (
                   <li key={s.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border py-4">
-                    <time dateTime={s.start_time} className="font-display text-4xl font-bold leading-none text-primary tabular">{formatTime(s.start_time, locale)}</time>
+                    <time dateTime={s.start_time} className="text-3xl font-bold leading-none text-primary tabular">{formatTime(s.start_time, locale)}</time>
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{formatDayLabel(s.start_time, locale)}.{formatDate(s.start_time, locale).slice(-4)}</p>
                       {s.training_locations && <p className="text-muted">{s.training_locations.name}</p>}
