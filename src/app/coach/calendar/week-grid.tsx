@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/cn";
 import { daySegment, hourRange, timeToMinutes } from "@/lib/calendar/layout";
 import type { getCoachWeek } from "@/lib/data/calendar";
-import { dayOfWeek, formatTime, localDateKey } from "@/lib/format";
+import { dateFormat, dayOfWeek, formatTime, localDateKey } from "@/lib/format";
 
 const HOUR = 64;
 
@@ -70,7 +70,7 @@ export async function WeekGrid({
         {days.map((d) => {
           const live = d.sessions.length;
           const date = new Date(`${d.key}T12:00:00Z`);
-          const weekday = (style: "long" | "short") => new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", { weekday: style, timeZone: "UTC" }).format(date);
+          const weekday = (style: "long" | "short") => dateFormat(locale === "he" ? "he-IL" : "en-GB", { weekday: style, timeZone: "UTC" }).format(date);
           return (
             <Link
               key={d.key}

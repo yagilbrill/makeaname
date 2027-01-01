@@ -7,7 +7,7 @@ import { lastMonths, parsePeriod, PERIODS, summarize } from "@/lib/analytics";
 import { requireCoach } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { getActivePlayers, getPaidPayments, getPeriodSessions } from "@/lib/data/analytics";
-import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
+import { dateFormat, formatCurrency, formatDate, formatNumber } from "@/lib/format";
 import { buttonClasses } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Columns } from "./columns";
@@ -31,7 +31,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const months = lastMonths(period);
   const s = summarize(months, payments, sessions);
   const monthName = (key: string, style: "short" | "long") =>
-    new Intl.DateTimeFormat(intlLocale[locale], { month: style, year: style === "long" ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(`${key}-01T12:00:00Z`));
+    dateFormat(intlLocale[locale], { month: style, year: style === "long" ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(`${key}-01T12:00:00Z`));
   const compact = new Intl.NumberFormat(intlLocale[locale], { notation: "compact", maximumFractionDigits: 1 });
   const activity = players
     .map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}`, ...(s.byPlayer.get(p.id) ?? { held: 0, canceled: 0, noShow: 0, last: null }) }))

@@ -7,7 +7,7 @@ import { requirePlayer } from "@/lib/auth/session";
 import { canSelfReschedule } from "@/lib/bookings/cancellation";
 import { getPlayerCalendar } from "@/lib/data/calendar";
 import { getMyWaiting } from "@/lib/data/waiting";
-import { APP_TIME_ZONE, formatDate, formatDateTime, formatDayLabel, formatTime, localDateKey } from "@/lib/format";
+import { dateFormat, APP_TIME_ZONE, formatDate, formatDateTime, formatDayLabel, formatTime, localDateKey } from "@/lib/format";
 import { availableCredits, bookingEligibility, isExpired } from "@/lib/packages/credits";
 import { ButtonLink } from "@/components/ui/button";
 import { CancelSession } from "@/components/player/cancel-session";
@@ -40,7 +40,7 @@ export default async function PlayerCalendarPage({ searchParams }: { searchParam
       : bookingEligibility(data.packages, { playerStatus: ctx.player.status, sessionEnd: new Date(s.slot_end), now }).eligible,
   );
   const fallback = data.locations.find((l) => l.is_default)?.name ?? null;
-  const monthName = (value: string) => new Intl.DateTimeFormat(intlLocale[locale], { month: "long", timeZone: APP_TIME_ZONE }).format(new Date(value));
+  const monthName = (value: string) => dateFormat(intlLocale[locale], { month: "long", timeZone: APP_TIME_ZONE }).format(new Date(value));
   // Say what ends the list: the package, or the coach's rule.
   const horizon = new Date(now.getTime() + ctx.settings.max_advance_booking_days * 86_400_000);
   const covering = moving

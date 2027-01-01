@@ -1,0 +1,25 @@
+{
+  // One Worker per portal: makeaname-coach and makeaname-player (see docs/deployment.md).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "makeaname",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "env": {
+    "coach": {
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "makeaname-coach" }],
+      "vars": {
+        "CLIENT_IP_HEADER": "cf-connecting-ip",
+        "PLAYER_APP_URL": "https://makeaname-player.yagil-brill.workers.dev"
+      }
+    },
+    "player": {
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "makeaname-player" }],
+      "vars": { "CLIENT_IP_HEADER": "cf-connecting-ip" }
+    }
+  }
+}

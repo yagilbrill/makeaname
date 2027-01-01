@@ -22,7 +22,9 @@ export type AuthFormState = { error?: string; success?: string } | undefined;
 
 async function clientKey(scope: string, extra = "") {
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+  // Visitors can forge x-forwarded-for on hosts that append to it (Cloudflare), so the host's own header wins.
+  const trusted = process.env.CLIENT_IP_HEADER;
+  const ip = (trusted && h.get(trusted)) || h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
   return `${scope}:${ip}:${extra}`;
 }
 

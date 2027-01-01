@@ -1,4 +1,4 @@
-import { dayOfWeek, formatTime, localDateKey } from "@/lib/format";
+import { dateFormat, dayOfWeek, formatTime, localDateKey } from "@/lib/format";
 
 export interface WaitingPreference {
   preferred_days: number[];
@@ -15,7 +15,7 @@ export function matchesWaiting(p: WaitingPreference, start: string, end: string)
 
 /** Weekday names from Sunday. */
 export function weekdayNames(locale: "he" | "en"): string[] {
-  const format = new Intl.DateTimeFormat(locale === "he" ? "he-IL" : "en-GB", { weekday: "long", timeZone: "UTC" });
+  const format = dateFormat(locale === "he" ? "he-IL" : "en-GB", { weekday: "long", timeZone: "UTC" });
   // 2027-01-03 is a Sunday; only the weekday name is used.
   return Array.from({ length: 7 }, (_, i) => format.format(new Date(Date.UTC(2027, 0, 3 + i))));
 }

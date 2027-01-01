@@ -5,11 +5,41 @@ Three isolated environments:
 | Environment | App | Database | Data |
 |---|---|---|---|
 | Local | `next dev` | Supabase CLI (Docker) | fictional seed (`supabase/seed.sql`) |
+| POC | two Cloudflare Workers (free plan) | hosted Supabase project (free plan) | made-up players only |
 | Preview | Vercel preview (per PR) | **non-production** Supabase project (or a Supabase branch per PR) | test data only |
 | Production | Vercel production | dedicated production Supabase project | real data, backups on |
 
 **Rules:** never run `seed.sql` or `supabase db reset` against production; never put production
 credentials in local or preview environments.
+
+## POC on Cloudflare and Supabase (current)
+
+| Portal | Worker | Address |
+|---|---|---|
+| Coach | `makeaname-coach` | https://makeaname-coach.yagil-brill.workers.dev |
+| Player | `makeaname-player` | https://makeaname-player.yagil-brill.workers.dev |
+
+Configuration is in `wrangler.jsonc` and `open-next.config.ts`. Published by hand, not by GitHub Actions.
+Wrangler needs Node 22.19 or newer.
+
+1. **Use a clean copy of the repository with no `.env*` files** (run `npm ci` there). The adapter copies
+   `.env` files into the Worker, so building next to `.env.local` would upload local secrets.
+2. For each portal, set the build-time values. They are fixed at build time, so each portal needs its own build:
+   `NEXT_PUBLIC_APP_PORTAL`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_SUPABASE_URL`,
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_ENABLE_DEMO_LOGIN=false`.
+3. `npx opennextjs-cloudflare build --env coach`, then `npx opennextjs-cloudflare deploy --env coach` (same for `player`).
+4. First time only: `npx wrangler secret put SUPABASE_SECRET_KEY --env coach` (same for `player`).
+   `COACH_SIGNUP_CODE` is not set, so coach sign-up is disabled.
+5. Database changes: `npx supabase link`, then `npx supabase db push --remote --dry-run`, then without `--dry-run`.
+
+Notes:
+- The demo data came from `seed.sql` with the shared password and the invitation code replaced. Never run the
+  file unchanged on a hosted project: both values are public in this repository.
+- The free Workers plan allows 10 ms of CPU per request and a 3 MB compressed Worker (ours is 1.8 MB). Pages can
+  exceed the CPU allowance; if visitors see error 1102, the paid plan is needed.
+- OpenNext marks support for Next.js `proxy.ts` as experimental. Vercel (below) remains the fallback.
+- Free Supabase projects pause after about a week without use.
+- `CLIENT_IP_HEADER=cf-connecting-ip` makes sign-in limits use the address Cloudflare verifies.
 
 ## Deployment ownership
 

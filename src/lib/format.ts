@@ -2,6 +2,19 @@ import { intlLocale, type Locale } from "@/i18n/config";
 
 export const APP_TIME_ZONE = "Asia/Jerusalem";
 
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** Shared date formatters: building one is far slower than using it, and calendars format hundreds of times. */
+export function dateFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 export function formatCurrency(amount: number, locale: Locale, currency = "ILS"): string {
   return new Intl.NumberFormat(intlLocale[locale], {
     style: "currency",
@@ -16,7 +29,7 @@ export function formatNumber(value: number, locale: Locale): string {
 
 /** 15.03.2027 — the Israeli numeric date format, in the business time zone. */
 export function formatDate(value: Date | string, locale: Locale, timeZone = APP_TIME_ZONE): string {
-  const parts = new Intl.DateTimeFormat(intlLocale[locale], {
+  const parts = dateFormat(intlLocale[locale], {
     timeZone,
     day: "2-digit",
     month: "2-digit",
@@ -27,7 +40,7 @@ export function formatDate(value: Date | string, locale: Locale, timeZone = APP_
 }
 
 export function formatTime(value: Date | string, locale: Locale, timeZone = APP_TIME_ZONE): string {
-  return new Intl.DateTimeFormat(intlLocale[locale], {
+  return dateFormat(intlLocale[locale], {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
@@ -37,7 +50,7 @@ export function formatTime(value: Date | string, locale: Locale, timeZone = APP_
 
 /** "יום ראשון, 15.03" */
 export function formatDayLabel(value: Date | string, locale: Locale, timeZone = APP_TIME_ZONE): string {
-  const weekday = new Intl.DateTimeFormat(intlLocale[locale], { timeZone, weekday: "long" }).format(
+  const weekday = dateFormat(intlLocale[locale], { timeZone, weekday: "long" }).format(
     new Date(value),
   );
   const date = formatDate(value, locale, timeZone).slice(0, 5);
@@ -59,7 +72,7 @@ export function formatRelative(value: Date | string, locale: Locale, now: Date =
 
 /** Calendar date (YYYY-MM-DD) of an instant in the business time zone. */
 export function localDateKey(value: Date | string, timeZone = APP_TIME_ZONE): string {
-  return new Intl.DateTimeFormat("en-CA", {
+  return dateFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
@@ -69,7 +82,7 @@ export function localDateKey(value: Date | string, timeZone = APP_TIME_ZONE): st
 
 /** Offset (ms) of a time zone from UTC at a given instant; DST-aware. */
 function zoneOffsetMs(instant: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = dateFormat("en-US", {
     timeZone,
     hourCycle: "h23",
     year: "numeric",

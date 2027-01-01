@@ -89,6 +89,13 @@ Language: Hebrew (RTL) by default, English (LTR) switchable per user.
 - New look across every screen; see `DESIGN.md`.
 - `npm run dev:portals` serves the coach on 3001 and the player on 3002 with separate sign-ins.
 
+### Online POC ✅
+- Coach and player portals on Cloudflare Workers, database on a hosted Supabase project, made-up data only
+  (see `docs/deployment.md`).
+- Checked online: sign-in on both portals, 220 page loads without an error, no anonymous access to data,
+  sign-up closed. Booking and other changes were not exercised online.
+- Calendars reuse date formatters; the month view needs about a tenth of the processing it did.
+
 ## Remaining (by roadmap phase)
 
 | Phase | Remaining work |

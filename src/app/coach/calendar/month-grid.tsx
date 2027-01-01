@@ -18,6 +18,9 @@ const chip: Record<string, string> = {
 export async function MonthGrid({ days, month, data }: { days: string[]; month: string; data: Awaited<ReturnType<typeof getCoachWeek>> }) {
   const { t, dict, locale } = await getI18n();
   const today = localDateKey(new Date());
+  // One pass over the month instead of searching it again for every day.
+  const sessionsOn = Map.groupBy(data.sessions, (s) => localDateKey(s.start_time));
+  const slotsOn = Map.groupBy(data.slots, (s) => localDateKey(s.slot_start));
   return (
     <div data-testid="month-grid">
       <div className="grid grid-cols-7 border-b-2 border-primary" aria-hidden>
@@ -28,8 +31,8 @@ export async function MonthGrid({ days, month, data }: { days: string[]; month: 
       </div>
       <ol className="grid grid-cols-7">
         {days.map((key) => {
-          const sessions = data.sessions.filter((s) => localDateKey(s.start_time) === key);
-          const free = data.slots.filter((s) => localDateKey(s.slot_start) === key).length;
+          const sessions = sessionsOn.get(key) ?? [];
+          const free = slotsOn.get(key)?.length ?? 0;
           const off = data.exceptions.find((e) => e.type !== "extra_availability" && daySegment(key, e.start_time, e.end_time));
           const date = `${key.slice(8)}.${key.slice(5, 7)}`;
           return (
